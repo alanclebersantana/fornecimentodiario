@@ -456,6 +456,14 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 .perfil .quem{margin-bottom:0}
 .nav .it .badge.or{background:var(--accent)}
 
+
+.facial{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 5px;border-radius:99px;font-size:10.5px;font-weight:800;color:var(--muted);border:1px dashed var(--border);line-height:1.6}
+.facial svg{width:13px;height:13px}
+.facial:hover{color:var(--warn);border-color:var(--warn)}
+.facial.on{background:var(--warn-dim);color:var(--warn);border:1px solid transparent}
+.facial.on:hover{border-color:var(--warn)}
+.acc:not(:hover) .facial:not(.on){opacity:.55}
+.aviso svg{flex:none}
 </style>
 </head>
 <body>
@@ -496,12 +504,12 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
    (Console do Firebase > Configurações do projeto > Seus apps > Web)
    ===================================================================== */
 const FIREBASE_CONFIG = {
-  apiKey: "COLE_AQUI",
-  authDomain: "COLE_AQUI",
-  projectId: "COLE_AQUI",
-  storageBucket: "COLE_AQUI",
-  messagingSenderId: "COLE_AQUI",
-  appId: "COLE_AQUI"
+  apiKey: "AIzaSyAOC0KHiLrlfwWlF7jpN1bToub3oin2mkc",
+  authDomain: "fornecimentodiario.firebaseapp.com",
+  projectId: "fornecimentodiario",
+  storageBucket: "fornecimentodiario.firebasestorage.app",
+  messagingSenderId: "138093419591",
+  appId: "1:138093419591:web:b8e70ab245894f6a996562"
 };
 
 /* ================== constantes ================== */
@@ -598,6 +606,8 @@ function contato(t){
 const nomeCurto=c=>contato(c.titular).nome;
 const IC_WA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.2 8L3 21l1.1-4.6A9 9 0 1 1 21 12z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z" fill="currentColor" stroke="none"/></svg>';
 const IC_TG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>';
+const IC_FACE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/></svg>';
+const facialBtn=c=>`<button class="facial ${c.facial?'on':''}" title="${c.facial?'Pediu facial'+(c.facialPor?' · marcado por '+esc(c.facialPor):'')+' · clique para desmarcar':'Marcar que esta conta pediu facial'}" onclick="event.stopPropagation();alternarFacial('${c.id}')">${IC_FACE}facial</button>`;
 const waLink=(f,big)=>`<a class="wa ${big?'big':''}" href="https://wa.me/${f.wa}" target="_blank" rel="noopener" title="Abrir no WhatsApp" onclick="event.stopPropagation()">${IC_WA}${f.txt}</a>`;
 const tgBtn=(c,big)=>`<button class="tg ${big?'big':''}" title="${c.tg?'Abrir conversa no Telegram':'Copiar nome e abrir o Telegram'}" onclick="event.stopPropagation();abrirTelegram('${c.id}')">${IC_TG}${esc(c.tg||'Telegram')}</button>`;
 function abrirTelegram(id){
@@ -739,11 +749,11 @@ function obsHtml(c){
 }
 function tagsHtml(c,mostraCia){
   const ct=contato(c.titular), ext=c.sec==='ext';
-  return `${mostraCia?`<span class="tag" style="background:var(--surface-3);color:var(--ink)">${ciaDe(c.cia).nome}</span>`:''}${c.sec==='pn'||(ext&&!mostraCia)?'':`<span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span>`}${c.status==='zerada'?'<span class="tag t-zer">Zerada</span>':''}${c.status==='problema'?'<span class="tag t-prob">Com problema</span>':''}${!ext?ct.fones.map(f=>waLink(f)).join('')+(ct.tg||c.tg?tgBtn(c):''):''}`;
+  return `${facialBtn(c)}${mostraCia?`<span class="tag" style="background:var(--surface-3);color:var(--ink)">${ciaDe(c.cia).nome}</span>`:''}${c.sec==='pn'||(ext&&!mostraCia)?'':`<span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span>`}${c.status==='zerada'?'<span class="tag t-zer">Zerada</span>':''}${c.status==='problema'?'<span class="tag t-prob">Com problema</span>':''}${!ext?ct.fones.map(f=>waLink(f)).join('')+(ct.tg||c.tg?tgBtn(c):''):''}`;
 }
 function titCell(c,mostraCia){
   const dot=c.status==='problema'?'var(--bad)':c.status==='zerada'?'var(--muted)':'var(--good)'; const tg=tagsHtml(c,mostraCia);
-  return `<div class="c-tit tit"><span class="dot" style="background:${dot}"></span><div style="min-width:0"><b onclick="abrirDetalhe('${c.id}')" title="${esc(c.titular)}">${esc(nomeCurto(c))}</b>${tg?`<small>${tg}</small>`:''}</div></div>`;
+  return `<div class="c-tit tit"><span class="dot" style="background:${dot}"></span><div style="min-width:0"><b onclick="abrirDetalhe('${c.id}')" title="${esc(c.titular)}">${esc(nomeCurto(c))}</b><small>${tg}</small></div></div>`;
 }
 function credCell(c){
   const ct=contato(c.titular);
@@ -898,7 +908,7 @@ function viewPainel(){
   ${pode('pend')&&pend?`<div class="card"><h3>Para a equipe de Fornecimento resolver</h3><div class="h-sub">Contas com problema, saldo desatualizado e sem cartão</div>${pend}
     <button class="btn sm" style="margin-top:8px" onclick="S.view='pend';render()">Ver todas</button></div>`:''}`;
 }
-const TXT_EV={uso:'usou pontos de',saldo:'ajustou o saldo de',cad:'cadastrou a conta',edit:'editou a conta',del:'excluiu a conta',cartao:'vinculou um cartão a',cartaoDel:'removeu um cartão de',prob:'marcou problema em',resolv:'resolveu o problema de',nota:'escreveu em',import:'importou a base da planilha',membro:'aprovou a entrada de'};
+const TXT_EV={facial:'marcou facial em',facialOff:'tirou a facial de',uso:'usou pontos de',saldo:'ajustou o saldo de',cad:'cadastrou a conta',edit:'editou a conta',del:'excluiu a conta',cartao:'vinculou um cartão a',cartaoDel:'removeu um cartão de',prob:'marcou problema em',resolv:'resolveu o problema de',nota:'escreveu em',import:'importou a base da planilha',membro:'aprovou a entrada de'};
 function evHtml(h){
   const d=h.tipo==='uso'?`<span class="d neg num">−${fmt(h.pts)}</span>`:h.tipo==='saldo'?`<span class="d ${h.pts<0?'neg':'pos'} num">${h.pts<0?'−':'+'}${fmt(Math.abs(h.pts))}</span>`:`<span class="d neu">—</span>`;
   return `<div class="ev">${av({nome:h.quem})}<p><b>${esc(h.quem)}</b> ${TXT_EV[h.tipo]||h.tipo} ${h.contaNome?`<b>${esc(h.contaNome)}</b>`:''}<small>${h.cia?ciaDe(h.cia).nome+(h.sec==='pn'?' · pontos nossos':'')+' · ':''}${relTempo(toD(h.quando))}</small></p>${d}</div>`;
@@ -948,7 +958,7 @@ function viewCartoes(){
 function viewHist(){
   const q=S.busca.trim().toLowerCase();
   const l=HIST.filter(h=>!q||((h.contaNome||'')+' '+(h.quem||'')).toLowerCase().includes(q));
-  const tp={uso:['Baixa de emissão','t-pri'],saldo:['Ajuste de saldo','t-lim'],cad:['Conta cadastrada','t-ok'],edit:['Conta editada','t-nossa'],del:['Conta excluída','t-prob'],cartao:['Cartão vinculado','t-ext'],cartaoDel:['Cartão removido','t-zer'],prob:['Problema','t-prob'],resolv:['Problema resolvido','t-ok'],import:['Importação','t-ext'],membro:['Entrada aprovada','t-ok']};
+  const tp={facial:['Pediu facial','t-lim'],facialOff:['Facial desmarcada','t-zer'],uso:['Baixa de emissão','t-pri'],saldo:['Ajuste de saldo','t-lim'],cad:['Conta cadastrada','t-ok'],edit:['Conta editada','t-nossa'],del:['Conta excluída','t-prob'],cartao:['Cartão vinculado','t-ext'],cartaoDel:['Cartão removido','t-zer'],prob:['Problema','t-prob'],resolv:['Problema resolvido','t-ok'],import:['Importação','t-ext'],membro:['Entrada aprovada','t-ok']};
   return `<div class="chips"><span class="chip on">Últimos ${l.length} movimentos</span><span class="grow"></span><button class="btn sm" onclick="exportarHist()">${I.down}Exportar CSV</button></div>
   <div class="lista tab-wrap"><table class="tab"><thead><tr><th>Quando</th><th>Quem</th><th>O quê</th><th>Conta</th><th>Companhia</th><th style="text-align:right">Pontos</th><th>CPFs</th></tr></thead><tbody>
   ${l.map(h=>{const d=toD(h.quando);const t=tp[h.tipo]||[h.tipo,'t-nossa'];return `<tr><td class="num" style="white-space:nowrap;color:var(--ink-2);font-weight:700">${d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—'}</td>
@@ -1018,7 +1028,7 @@ async function importarBase(){
   const prog=t=>{IMP_EST=t; const e=$('#bProg'); if(e) e.textContent=t;};
   const ts=iso=>iso?Timestamp.fromDate(new Date(iso+'T12:00:00')):null;
   const ops=[];
-  b.contas.forEach(c=>ops.push(['contas',c.id,{cia:c.cia,sec:c.sec,titular:c.titular,token:c.token||'',login:c.login||'',senha:c.senha||'',saldo:c.saldo||0,saldoTotal:c.saldoTotal??null,taxa:c.taxa??null,custo:c.custo??null,cpfs:c.cpfs||0,status:c.status,extrato:c.extrato||'',emissor:c.emissor||'',tg:'',atualizado:ts(c.atualizado),por:'',linhaPlanilha:c.linha,abaPlanilha:c.aba,
+  b.contas.forEach(c=>ops.push(['contas',c.id,{cia:c.cia,sec:c.sec,titular:c.titular,token:c.token||'',login:c.login||'',senha:c.senha||'',saldo:c.saldo||0,saldoTotal:c.saldoTotal??null,taxa:c.taxa??null,custo:c.custo??null,cpfs:c.cpfs||0,status:c.status,facial:!!c.facial,facialPor:c.facial?'planilha':'',extrato:c.extrato||'',emissor:c.emissor||'',tg:'',atualizado:ts(c.atualizado),por:'',linhaPlanilha:c.linha,abaPlanilha:c.aba,
     notas:(c.notas||[]).map((t,i)=>({id:c.id+'n'+i,txt:t,quem:'planilha',quando:null}))}]));
   b.cartoes.forEach(k=>ops.push(['cartoes',k.id,{conta:k.conta,num:k.num,val:k.val||'',cvv:k.cvv||'',uso1x:!!k.uso1x,ativo:true,band:''}]));
   try{
@@ -1073,6 +1083,7 @@ function abrirUso(id){
   const cl=contatoLinha(c,true);
   ov(`<div class="modal">
     <div class="mh"><h2>Registrar emissão<small>${esc(nomeCurto(c))} · ${cia.nome} · ${SEC[c.sec].n}</small></h2><button class="ic" onclick="fechar()" style="padding:6px">${I.x}</button></div>
+    ${c.facial?`<div class="aviso">${IC_FACE}<span>Esta conta <b>pediu facial</b>${c.facialPor?` (marcado por ${esc(c.facialPor)}, ${relTempo(toD(c.facialEm))})`:''}.</span></div>`:''}
     ${ext&&cl?`<div class="aviso" style="background:var(--info-dim);color:var(--info);align-items:center">${I.msg}<span style="flex:1">Fornecedor externo${c.login?'':': chame para emitir'}. Registre aqui os pontos usados.</span>${cl}</div>`:''}
     ${c.login?`<div class="box"><h4>Acesso</h4><div class="linha"><span class="k">Login</span><span class="vv"><code>${esc(c.login)}</code></span>${cp(c.login,'Login copiado')}</div><div class="linha"><span class="k">Senha</span><span class="vv"><code>${esc(c.senha||'—')}</code></span>${c.senha?cp(c.senha,'Senha copiada'):''}</div>${c.token?`<div class="linha"><span class="k">Token</span><span class="vv" style="white-space:normal">${linkarFones(c.token)}</span></div>`:''}</div>`:''}
     ${ult?`<div class="obs">${I.note}<div class="ot">${linkarFones(ult.txt)}${notas.length>1?`<span class="om">+${notas.length-1} anterior${notas.length>2?'es':''}</span>`:''}</div></div>`:''}
@@ -1115,6 +1126,10 @@ async function confirmarUso(id){
     setTimeout(()=>$('#r-'+id)?.classList.add('flash'),150);
   }catch(e){ $('#uOk')&&($('#uOk').disabled=false); erro(e) }
 }
+async function alternarFacial(id){
+  const c=contaDe(id), novo=!c.facial;
+  try{ await updateDoc(doc(db,'contas',id),{facial:novo,facialPor:novo?S.eu.nome:'',facialEm:serverTimestamp()}); logH(novo?'facial':'facialOff',c); toast(novo?'Marcado: esta conta pediu facial':'Facial desmarcada'); if(document.querySelector('.drawer')) setTimeout(()=>abrirDetalhe(id),80); }catch(e){erro(e)}
+}
 async function marcarProb(id){ const c=contaDe(id); try{ await updateDoc(doc(db,'contas',id),{status:'problema',atualizado:serverTimestamp(),por:S.eu.nome}); logH('prob',c); fechar(); toast(papel()==='emissao'?'Conta enviada para o Fornecimento corrigir':'Conta enviada para Pendências'); }catch(e){erro(e)} }
 async function resolver(id){ const c=contaDe(id); try{ await updateDoc(doc(db,'contas',id),{status:(c.saldo||0)<1000&&c.sec!=='ext'?'zerada':'ok',atualizado:serverTimestamp(),por:S.eu.nome}); logH('resolv',c); fechar(); toast('Conta liberada para a Emissão'); }catch(e){erro(e)} }
 
@@ -1133,7 +1148,7 @@ function abrirDetalhe(id){
   const hs=HIST.filter(h=>h.conta===id).slice(0,6);
   const cl=contatoLinha(c,true);
   ov(`<div class="drawer">
-    <div class="mh"><h2>${esc(nomeCurto(c))}<small>${cia.nome} · <span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span> ${c.status!=='ok'?`<span class="tag ${c.status==='zerada'?'t-zer':'t-prob'}">${c.status==='zerada'?'Zerada':'Com problema'}</span>`:''}</small></h2><button class="ic" onclick="fechar()" style="padding:6px">${I.x}</button></div>
+    <div class="mh"><h2>${esc(nomeCurto(c))}<small>${cia.nome} · <span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span> ${c.status!=='ok'?`<span class="tag ${c.status==='zerada'?'t-zer':'t-prob'}">${c.status==='zerada'?'Zerada':'Com problema'}</span>`:''} ${facialBtn(c)}</small></h2><button class="ic" onclick="fechar()" style="padding:6px">${I.x}</button></div>
     ${cl?`<div style="display:flex;gap:6px;flex-wrap:wrap">${cl}</div>`:''}
     <div class="calc" style="grid-template-columns:1fr 1fr 1fr"><div><small>${pn?'Saldo nosso':'Saldo'}</small><b class="num">${fmt(c.saldo||0)}</b></div>${pn?`<div><small>Saldo total</small><b class="num" style="font-size:17px">${fmt(c.saldoTotal)}</b></div>`:`<div><small>CPFs no ano</small><b class="num" style="font-size:17px">${c.cpfs||0}${cia.limCpf?'/'+cia.limCpf:''}</b></div>`}<div><small>Custo milheiro</small><b class="num" style="font-size:17px">${brl(c.custo)}</b></div></div>
     <div style="display:flex;gap:8px">${c.status==='problema'?(pode('resolver')?`<button class="btn res" style="flex:1;justify-content:center" onclick="resolver('${id}')">${I.ok}Marcar como resolvida</button>`:''):c.status==='zerada'||!c.saldo?'':`<button class="btn pri" style="flex:1;justify-content:center" onclick="abrirUso('${id}')">Usar conta</button>`}<button class="btn" style="flex:1;justify-content:center" onclick="ajusteSaldo('${id}')">${I.edit}Ajustar saldo</button></div>
@@ -1340,7 +1355,7 @@ $('#btnTema').onclick=()=>aplicarTema(document.documentElement.dataset.tema==='e
 try{ const t=localStorage.getItem('mpf_tema'); if(t) aplicarTema(t) }catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 
-Object.assign(window,{S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
+Object.assign(window,{alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
 iniciar();
 
 </script>
