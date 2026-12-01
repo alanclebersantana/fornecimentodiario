@@ -508,6 +508,11 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 .gate-card label.f input{width:100%;box-sizing:border-box}
 .perfil .quem .troca{all:unset;cursor:pointer;margin-left:auto;font-size:11px;font-weight:800;color:var(--nav-muted);padding:3px 6px;border-radius:5px}
 .perfil .quem .troca:hover{background:var(--nav-hover);color:var(--nav-text)}
+.fsticky{position:sticky;top:-4px;z-index:5;background:var(--bg);margin:0 -24px;padding:10px 24px 10px;border-bottom:1px solid transparent}
+.fsticky .fbar{margin:0}
+.fsticky .fpanel{max-height:55vh;overflow:auto}
+.fsticky.preso{border-bottom-color:var(--border);box-shadow:0 6px 14px rgba(16,35,63,.06)}
+@media (max-width:860px){ .fsticky{margin:0 -14px;padding:8px 14px} }
 </style>
 </head>
 <body>
@@ -943,7 +948,7 @@ function valF(k){ const v=S.filtros[k]; if(k==='min'||k==='max'){const n=lerSald
 function barraFiltros(total,mostrados){
   const at=filtrosAtivos(), f=S.filtros;
   const chips=at.map(k=>`<span class="fchip">${ROT_F[k]}: <b>${esc(valF(k))}</b><button onclick="limparFiltro('${k}')" title="Tirar filtro">${I.x}</button></span>`).join('');
-  return `<div class="fbar">
+  return `<div class="fsticky"><div class="fbar">
     <button class="btn sm ${S.filtroAberto||at.length?'on-f':''}" onclick="S.filtroAberto=!S.filtroAberto;renderView()">${I.filtro}Filtros${at.length?` <em class="fcount">${at.length}</em>`:''}</button>
     ${chips}${at.length?`<button class="btn sm ghost" onclick="limparFiltros()">Limpar filtros</button>`:''}
     ${at.length?`<span class="info" style="margin-left:auto"><b>${mostrados}</b> de ${total} contas</span>`:''}
@@ -957,7 +962,7 @@ function barraFiltros(total,mostrados){
     <label class="f">Cartão<select id="f_cartao" onchange="mudaFiltro('cartao',this,true)"><option value="">Todas</option><option value="com" ${f.cartao==='com'?'selected':''}>Com cartão</option><option value="sem" ${f.cartao==='sem'?'selected':''}>Sem cartão</option></select></label>
     <label class="f">Sem atualizar há (dias)<input id="f_dias" type="number" min="1" value="${esc(f.dias)}" placeholder="ex.: 7" oninput="mudaFiltro('dias',this)"></label>
     <label class="f fchk"><input type="checkbox" ${f.cpfLivre?'checked':''} onchange="S.filtros.cpfLivre=this.checked;S.limite=${POR_PAGINA};renderView()"> Só com CPF livre</label>
-  </div>`:''}`;
+  </div>`:''}</div>`;
 }
 let fT=null;
 function mudaFiltro(k,el,ja){ S.filtros[k]=el.value; S.limite=POR_PAGINA; clearTimeout(fT);
@@ -1552,6 +1557,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 Object.assign(window,{telaLogin,telaCadastro,esqueciSenha,sair,editarCusto,salvarCusto,mudaFiltro,limparFiltro,limparFiltros,editarCpf,passoCpf,salvarCpf,verComo,alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
 iniciar();
 
+$('#view').addEventListener('scroll',()=>{const f=document.querySelector('.fsticky'); if(f) f.classList.toggle('preso',$('#view').scrollTop>f.offsetTop-4);},{passive:true});
 </script>
 </body>
 </html>
