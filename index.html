@@ -501,6 +501,13 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 .custo-edit{all:unset;cursor:pointer;display:block;border-radius:7px;padding:3px 5px;margin:-3px -5px;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
 .custo-edit small{display:block;color:var(--muted);font-size:11px;font-weight:700}
 .custo-edit:hover{background:var(--accent-soft);color:var(--accent-2)}
+.gerro{font-size:13px;font-weight:700;color:var(--bad);min-height:0}
+.gerro:empty{display:none}
+.lk2{all:unset;cursor:pointer;color:var(--accent-2)}
+.lk2:hover{text-decoration:underline}
+.gate-card label.f input{width:100%;box-sizing:border-box}
+.perfil .quem .troca{all:unset;cursor:pointer;margin-left:auto;font-size:11px;font-weight:800;color:var(--nav-muted);padding:3px 6px;border-radius:5px}
+.perfil .quem .troca:hover{background:var(--nav-hover);color:var(--nav-text)}
 </style>
 </head>
 <body>
@@ -534,8 +541,8 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment, arrayUnion, arrayRemove, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment, arrayUnion, arrayRemove, Timestamp, terminate, clearIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* =====================================================================
    1) COLE AQUI A CONFIGURAÇÃO DO SEU PROJETO FIREBASE
@@ -682,38 +689,89 @@ async function iniciar(){
   auth=getAuth(app);
   db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
   portao(`${LOGO}<div class="carregando">Conectando…</div>`);
-  onAuthStateChanged(auth, async u=>{
-    if(!u){ try{ await signInAnonymously(auth) }catch(e){ portao(`${LOGO}<div class="aviso">${I.warn}<span>Não consegui conectar: ${esc(e.message)}. Confira se o login Anônimo está ativado no Firebase.</span></div>`) } return; }
-    S.uid=u.uid; verificarEntrada();
+  onAuthStateChanged(auth, u=>{
+    if(!u){ if(S.pronto){ location.reload(); return; } telaLogin(); return; }
+    S.uid=u.uid; S.email=u.email||''; verificarEntrada();
   });
+}
+const ERROS_AUTH={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'Não existe conta com esse e-mail.','auth/invalid-email':'E-mail inválido.','auth/email-already-in-use':'Já existe uma conta com esse e-mail. Use "Entrar".','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos e tente de novo.','auth/network-request-failed':'Sem conexão com a internet.','auth/operation-not-allowed':'O login por e-mail e senha não está ativado no Firebase.'};
+const msgAuth=e=>ERROS_AUTH[e?.code]||('Não deu certo: '+(e?.message||e));
+function telaLogin(email){
+  portao(`${LOGO}<h3 style="margin:14px 0 4px">Entrar</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 12px">Use o e-mail e a senha que você cadastrou.</p>
+    <form id="fLogin" autocomplete="on" style="display:flex;flex-direction:column;gap:10px">
+      <label class="f">E-mail<input id="lEmail" type="email" autocomplete="username" value="${esc(email||'')}" required></label>
+      <label class="f">Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
+      <div id="lErro" class="gerro"></div>
+      <button class="btn pri" style="justify-content:center;height:44px;width:100%;box-sizing:border-box" id="lOk" type="submit">Entrar</button>
+    </form>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px;font-weight:800">
+      <button class="lk2" onclick="telaCadastro($('#lEmail').value)">Criar minha conta</button>
+      <button class="lk2" onclick="esqueciSenha()">Esqueci a senha</button></div>`);
+  $('#fLogin').onsubmit=async ev=>{ ev.preventDefault(); $('#lOk').disabled=true; $('#lErro').textContent='';
+    try{ await signInWithEmailAndPassword(auth,$('#lEmail').value.trim(),$('#lSenha').value); portao(`${LOGO}<div class="carregando">Entrando…</div>`); }
+    catch(e){ $('#lOk').disabled=false; $('#lErro').textContent=msgAuth(e); } };
+  setTimeout(()=>($('#lEmail').value?$('#lSenha'):$('#lEmail'))?.focus(),50);
+}
+function telaCadastro(email){
+  let equipe='emissao';
+  portao(`${LOGO}<h3 style="margin:14px 0 4px">Criar minha conta</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 12px">Depois de criar, a equipe de Fornecimento aceita a sua entrada.</p>
+    <form id="fCad" style="display:flex;flex-direction:column;gap:10px">
+      <label class="f">Seu nome<input id="cNome" autocomplete="name" required></label>
+      <label class="f">E-mail<input id="cEmail" type="email" autocomplete="username" value="${esc(email||'')}" required></label>
+      <label class="f">Senha (mínimo 6 caracteres)<input id="cSenha" type="password" autocomplete="new-password" minlength="6" required></label>
+      <div><div style="font-size:11.5px;font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Sua equipe</div>
+        <div class="opc" id="cEq"><button type="button" data-e="emissao" class="on">Emissão<small>Uso as contas e dou baixa nos pontos</small></button><button type="button" data-e="fornecimento">Fornecimento<small>Cadastro contas, cartões e saldos</small></button></div></div>
+      <div id="cErro" class="gerro"></div>
+      <button class="btn pri" style="justify-content:center;height:44px;width:100%;box-sizing:border-box" id="cOk" type="submit">Criar conta</button>
+    </form>
+    <div style="margin-top:14px;font-size:13px;font-weight:800"><button class="lk2" onclick="telaLogin($('#cEmail').value)">Já tenho conta · Entrar</button></div>`);
+  document.querySelectorAll('#cEq button').forEach(b=>b.onclick=()=>{equipe=b.dataset.e;document.querySelectorAll('#cEq button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#fCad').onsubmit=async ev=>{ ev.preventDefault(); const nome=$('#cNome').value.trim(); if(!nome){$('#cNome').focus();return}
+    $('#cOk').disabled=true; $('#cErro').textContent='';
+    S.cadastro={nome,equipe};
+    try{ await createUserWithEmailAndPassword(auth,$('#cEmail').value.trim(),$('#cSenha').value); portao(`${LOGO}<div class="carregando">Criando sua conta…</div>`); }
+    catch(e){ S.cadastro=null; $('#cOk').disabled=false; $('#cErro').textContent=msgAuth(e); } };
+  setTimeout(()=>$('#cNome')?.focus(),50);
+}
+async function esqueciSenha(){
+  const email=($('#lEmail')?.value||'').trim();
+  if(!email){ $('#lErro').textContent='Digite seu e-mail acima e clique de novo em "Esqueci a senha".'; $('#lEmail').focus(); return; }
+  try{ await sendPasswordResetEmail(auth,email); $('#lErro').style.color='var(--good)'; $('#lErro').textContent='Enviamos um link para '+email+' criar uma nova senha. Confira também o spam.'; }
+  catch(e){ $('#lErro').style.color=''; $('#lErro').textContent=msgAuth(e); }
+}
+async function sair(){
+  try{ S.pronto=false; unsubs.forEach(u=>{try{u()}catch(e){}}); await signOut(auth); try{ await terminate(db); await clearIndexedDbPersistence(db); }catch(e){} location.reload(); }catch(e){ erro(e) }
 }
 async function verificarEntrada(){
   try{
     const dono=await getDoc(doc(db,'config','dono'));
     if(!dono.exists()){ telaPrimeiroAdmin(); return; }
     const unsub=onSnapshot(doc(db,'membros',S.uid), snap=>{
-      if(!snap.exists()){ telaPedirEntrada(); return; }
+      if(!snap.exists()){
+        if(S.cadastro){ const c=S.cadastro; S.cadastro=null; setDoc(doc(db,'membros',S.uid),{nome:c.nome,email:S.email,papel:c.equipe,status:'pendente',criado:serverTimestamp()}).catch(e=>{erro(e);telaPedirEntrada()}); return; }
+        telaPedirEntrada(); return; }
       const m=snap.data(); S.eu=m;
       if(m.status==='aprovado'){ if(!S.pronto) entrarNoSistema(); else { renderNav(); render(); } }
-      else if(m.status==='recusado') portao(`${LOGO}<h3 style="margin:14px 0 4px">Entrada não aprovada</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 14px">A equipe de Fornecimento não aprovou este acesso. Fale com eles se for um engano.</p><button class="btn" onclick="pedirDeNovo()">Pedir de novo</button>`);
-      else portao(`${LOGO}<h3 style="margin:14px 0 4px">Olá, ${esc(m.nome.split(' ')[0])}!</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 6px;line-height:1.5">Seu pedido de entrada foi enviado para a equipe de <b>Fornecimento</b>. Assim que alguém aceitar, o sistema abre sozinho aqui.</p><div class="espera"><span></span>Aguardando aprovação…</div>`);
+      else if(m.status==='recusado') portao(`${LOGO}<h3 style="margin:14px 0 4px">Entrada não aprovada</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 14px">A equipe de Fornecimento não aprovou este acesso. Fale com eles se for um engano.</p><div style="display:flex;gap:8px"><button class="btn" onclick="pedirDeNovo()">Pedir de novo</button><button class="btn ghost" onclick="sair()">Sair</button></div>`);
+      else portao(`${LOGO}<h3 style="margin:14px 0 4px">Olá, ${esc(m.nome.split(' ')[0])}!</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 6px;line-height:1.5">Sua conta (${esc(S.email)}) foi criada. O pedido de entrada foi enviado para a equipe de <b>Fornecimento</b>. Assim que alguém aceitar, o sistema abre sozinho aqui.</p><div class="espera"><span></span>Aguardando aprovação…</div><button class="lk2" style="margin-top:14px;align-self:flex-start;font-size:13px;font-weight:800" onclick="sair()">Sair desta conta</button>`);
     }, e=>{ portao(`${LOGO}<div class="aviso">${I.warn}<span>Erro ao verificar o acesso: ${esc(e.message)}</span></div>`) });
     unsubs.push(unsub);
   }catch(e){ portao(`${LOGO}<div class="aviso">${I.warn}<span>Erro ao conectar: ${esc(e.message)}</span></div>`) }
 }
 function telaPrimeiroAdmin(){
-  portao(`${LOGO}<h3 style="margin:14px 0 4px">Primeiro acesso</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 12px;line-height:1.5">O sistema ainda não tem administrador. Quem entrar agora vira o <b>administrador</b> e passa a aprovar a equipe. Faça isso só no seu aparelho.</p>
-    <label class="f">Seu nome<input id="gNome" autocomplete="name"></label>
+  const nomeCad=S.cadastro?.nome||''; S.cadastro=null;
+  portao(`${LOGO}<h3 style="margin:14px 0 4px">Primeiro acesso</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 12px;line-height:1.5">O sistema ainda não tem administrador. Esta conta (<b>${esc(S.email)}</b>) vai virar o <b>administrador</b> e passa a aprovar a equipe.</p>
+    <label class="f">Seu nome<input id="gNome" autocomplete="name" value="${esc(nomeCad)}"></label>
     <button class="btn pri" style="justify-content:center;height:44px;margin-top:12px;width:100%;box-sizing:border-box" id="gOk">Entrar como administrador</button>`);
   const ok=async()=>{ const n=$('#gNome').value.trim(); if(!n){$('#gNome').focus();return}
     $('#gOk').disabled=true;
-    try{ const b=writeBatch(db); b.set(doc(db,'config','dono'),{uid:S.uid,nome:n,em:serverTimestamp()}); b.set(doc(db,'membros',S.uid),{nome:n,papel:'admin',status:'aprovado',criado:serverTimestamp(),aprovadoPor:'(primeiro acesso)'}); await b.commit(); verificarEntrada(); }
+    try{ const b=writeBatch(db); b.set(doc(db,'config','dono'),{uid:S.uid,nome:n,em:serverTimestamp()}); b.set(doc(db,'membros',S.uid),{nome:n,email:S.email,papel:'admin',status:'aprovado',criado:serverTimestamp(),aprovadoPor:'(primeiro acesso)'}); await b.commit(); verificarEntrada(); }
     catch(e){ $('#gOk').disabled=false; erro(e) } };
   $('#gOk').onclick=ok; $('#gNome').onkeydown=e=>{if(e.key==='Enter')ok()}; setTimeout(()=>$('#gNome')?.focus(),50);
 }
 function telaPedirEntrada(){
   let equipe='emissao';
-  portao(`${LOGO}<h3 style="margin:14px 0 4px">Bem-vindo</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 12px">Informe seu nome. A equipe de Fornecimento vai aceitar sua entrada.</p>
+  portao(`${LOGO}<h3 style="margin:14px 0 4px">Bem-vindo</h3><p style="color:var(--ink-2);font-weight:600;margin:0 0 12px">Conta: <b>${esc(S.email)}</b>. Informe seu nome. A equipe de Fornecimento vai aceitar sua entrada.</p>
     <label class="f">Seu nome<input id="gNome" autocomplete="name"></label>
     <div style="margin-top:12px"><div style="font-size:11.5px;font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Sua equipe</div>
       <div class="opc" id="gEq"><button data-e="emissao" class="on">Emissão<small>Uso as contas e dou baixa nos pontos</small></button><button data-e="fornecimento">Fornecimento<small>Cadastro contas, cartões e saldos</small></button></div></div>
@@ -721,7 +779,7 @@ function telaPedirEntrada(){
   document.querySelectorAll('#gEq button').forEach(b=>b.onclick=()=>{equipe=b.dataset.e;document.querySelectorAll('#gEq button').forEach(x=>x.classList.toggle('on',x===b))});
   const ok=async()=>{ const n=$('#gNome').value.trim(); if(!n){$('#gNome').focus();$('#gNome').style.borderColor='var(--bad)';return}
     $('#gOk').disabled=true;
-    try{ await setDoc(doc(db,'membros',S.uid),{nome:n,papel:equipe,status:'pendente',criado:serverTimestamp(),aparelho:navigator.userAgent.slice(0,120)}); }
+    try{ await setDoc(doc(db,'membros',S.uid),{nome:n,email:S.email,papel:equipe,status:'pendente',criado:serverTimestamp()}); }
     catch(e){ $('#gOk').disabled=false; erro(e) } };
   $('#gOk').onclick=ok; $('#gNome').onkeydown=e=>{if(e.key==='Enter')ok()}; setTimeout(()=>$('#gNome')?.focus(),50);
 }
@@ -744,8 +802,8 @@ function agendarRender(){ clearTimeout(rT); rT=setTimeout(()=>{ if(document.quer
 function renderNav(){
   if(!S.eu) return;
   const seg=papelReal()==='admin'?`<div class="seg" style="margin-top:9px">${[['','Admin'],['fornecimento','Fornec.'],['emissao','Emissão']].map(([v,t])=>`<button class="${(S.verComo||'')===v?'on':''}" onclick="verComo('${v}')">${t}</button>`).join('')}</div>`:'';
-  $('#quem').innerHTML=`${av(S.eu)}<div style="min-width:0"><b>${esc(S.eu.nome)}</b><small>${S.verComo?'Admin · vendo como '+PAPEL[S.verComo]:'Equipe '+PAPEL[papel()]}</small></div>`;
-  $('#verComo').innerHTML=seg; $('#verComoM').innerHTML=seg;
+  $('#quem').innerHTML=`${av(S.eu)}<div style="min-width:0"><b>${esc(S.eu.nome)}</b><small>${S.verComo?'Admin · vendo como '+PAPEL[S.verComo]:'Equipe '+PAPEL[papel()]}</small></div><button class="troca" title="Sair (${esc(S.email)})" onclick="sair()">Sair</button>`;
+  $('#verComo').innerHTML=seg; $('#verComoM').innerHTML=seg+`<button class="btn sm ghost" onclick="sair()">Sair</button>`;
   document.querySelectorAll('.nav .it[data-v]').forEach(b=>{
     b.classList.toggle('on',b.dataset.v===S.view);
     if(b.dataset.v==='equipe') b.classList.toggle('hide',!pode('equipe'));
@@ -1094,12 +1152,12 @@ function viewEquipe(){
   const opcPapel=(m)=>`<select onchange="mudarPapel('${m.uid}',this.value)" ${m.uid===S.uid?'disabled':''} style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-weight:700;font-size:12.5px">${['emissao','fornecimento'].concat(pode('admin')?['admin']:[]).map(p=>`<option value="${p}" ${m.papel===p?'selected':''}>${PAPEL[p]}</option>`).join('')}</select>`;
   return `
   <div class="card" style="margin-top:14px;${pend.length?'border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)':''}"><h3>Pedidos de entrada <span style="color:var(--muted)">· ${pend.length}</span></h3><div class="h-sub">Quem abriu o sistema e informou o nome. Confira se é mesmo da equipe antes de aceitar.</div>
-    ${pend.map(m=>`<div class="membro">${av(m)}<div style="flex:1;min-width:0"><b>${esc(m.nome)}</b><small>Pediu como ${PAPEL[m.papel]||m.papel} · ${relTempo(toD(m.criado))}</small></div>
+    ${pend.map(m=>`<div class="membro">${av(m)}<div style="flex:1;min-width:0"><b>${esc(m.nome)}</b><small>${m.email?esc(m.email)+' · ':''}pediu como ${PAPEL[m.papel]||m.papel} · ${relTempo(toD(m.criado))}</small></div>
       <select id="pp-${m.uid}" style="padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-weight:700">${['emissao','fornecimento'].concat(pode('admin')?['admin']:[]).map(p=>`<option value="${p}" ${m.papel===p?'selected':''}>${PAPEL[p]}</option>`).join('')}</select>
       <button class="btn sm pri" onclick="aprovar('${m.uid}')">${I.ok}Aceitar</button><button class="btn sm ghost danger" onclick="recusar('${m.uid}')">Recusar</button></div>`).join('')||'<div style="color:var(--muted);font-weight:700;font-size:13px;padding:6px 0">Nenhum pedido aguardando</div>'}
   </div>
   <div class="equipe">${times.map(([id,n,d,cor])=>`<div class="card time"><h3><span style="width:10px;height:10px;border-radius:3px;background:${cor}"></span>${n}</h3><div class="h-sub">${d}</div>
-    ${apr.filter(e=>e.papel===id).map(e=>`<div class="membro">${av(e)}<div style="flex:1;min-width:0"><b>${esc(e.nome)}${e.uid===S.uid?' <span class="tag t-pri">você</span>':''}</b><small>${HIST.filter(h=>h.quemUid===e.uid).length} ações recentes</small></div>
+    ${apr.filter(e=>e.papel===id).map(e=>`<div class="membro">${av(e)}<div style="flex:1;min-width:0"><b>${esc(e.nome)}${e.uid===S.uid?' <span class="tag t-pri">você</span>':''}</b><small>${e.email?esc(e.email)+' · ':''}${HIST.filter(h=>h.quemUid===e.uid).length} ações recentes</small></div>
       ${e.uid!==S.uid&&(pode('admin')||e.papel!=='admin')?`${opcPapel(e)}<button class="ic" title="Tirar acesso" onclick="removerMembro('${e.uid}')">${I.trash}</button>`:''}</div>`).join('')||'<div style="color:var(--muted);font-weight:700;font-size:13px">Ninguém ainda</div>'}
     </div>`).join('')}</div>
   ${pode('admin')?`<div class="card"><h3>Importar base da planilha</h3><div class="h-sub">Carrega o arquivo <b>base-importacao.json</b> gerado a partir da planilha FORNECIMENTO DIÁRIO EMISSORES. ${IMPORT_INFO?`<b style="color:var(--warn)">Já importada em ${toD(IMPORT_INFO.em)?.toLocaleString('pt-BR')||'—'} por ${esc(IMPORT_INFO.por)} (${fmt(IMPORT_INFO.contas)} contas).</b> Importar de novo sobrescreve essas contas com os dados do arquivo.`:''}</div>
@@ -1120,7 +1178,7 @@ async function mudarPapel(uid,p){
   else faz();
 }
 function removerMembro(uid){ const m=MEMBROS.find(x=>x.uid===uid);
-  confirmar('Tirar o acesso de '+esc(m.nome)+'?','Ele deixa de ver o sistema neste aparelho. Para voltar, precisa pedir entrada de novo.','Tirar acesso',async()=>{ try{ await deleteDoc(doc(db,'membros',uid)); toast('Acesso removido') }catch(e){erro(e)} }); }
+  confirmar('Tirar o acesso de '+esc(m.nome)+'?','Ele deixa de ver o sistema. Para voltar, precisa pedir entrada de novo.','Tirar acesso',async()=>{ try{ await deleteDoc(doc(db,'membros',uid)); toast('Acesso removido') }catch(e){erro(e)} }); }
 
 /* ===== importação da base (JSON gerado da planilha) ===== */
 let BASE=null, IMP_RODANDO=false, IMP_EST='';
@@ -1491,7 +1549,7 @@ $('#btnTema').onclick=()=>aplicarTema(document.documentElement.dataset.tema==='e
 try{ const t=localStorage.getItem('mpf_tema'); if(t) aplicarTema(t) }catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 
-Object.assign(window,{editarCusto,salvarCusto,mudaFiltro,limparFiltro,limparFiltros,editarCpf,passoCpf,salvarCpf,verComo,alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
+Object.assign(window,{telaLogin,telaCadastro,esqueciSenha,sair,editarCusto,salvarCusto,mudaFiltro,limparFiltro,limparFiltros,editarCpf,passoCpf,salvarCpf,verComo,alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
 iniciar();
 
 </script>
