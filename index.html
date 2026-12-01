@@ -498,6 +498,9 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 .cpf-box button.ok svg{width:13px;height:13px}
 @media (max-width:1180px){ .fpanel{grid-template-columns:repeat(2,minmax(0,1fr))} .grupos.g4{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:860px){ .fpanel{grid-template-columns:1fr 1fr} .grupos.g4{grid-template-columns:1fr} }
+.custo-edit{all:unset;cursor:pointer;display:block;border-radius:7px;padding:3px 5px;margin:-3px -5px;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
+.custo-edit small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.custo-edit:hover{background:var(--accent-soft);color:var(--accent-2)}
 </style>
 </head>
 <body>
@@ -735,7 +738,7 @@ function entrarNoSistema(){
   render();
 }
 let rT=null;
-function agendarRender(){ clearTimeout(rT); rT=setTimeout(()=>{ if(document.querySelector('.obs.nova input:focus, .cpf-box input:focus, .fpanel input:focus')) { renderNav(); return; } renderNav(); renderTop(); renderView(); },60); }
+function agendarRender(){ clearTimeout(rT); rT=setTimeout(()=>{ if(document.querySelector('.obs.nova input:focus, .cpf-box input:focus, .fpanel input:focus, #custoIn:focus')) { renderNav(); return; } renderNav(); renderTop(); renderView(); },60); }
 
 /* ================== nav / topo ================== */
 function renderNav(){
@@ -810,7 +813,6 @@ function credCell(c){
      <div class="cred"><span class="lbl">Senha</span><code class="senha">${esc(c.senha||'—')}</code>${c.senha?cp(c.senha,'Senha copiada'):''}</div>${c.sec==='ext'&&contatos?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:3px">${contatos}</div>`:''}</div></div>`;
 }
 function cartaoCell(c){
-  if(c.sec==='ext') return `<div class="c-cartao"><span class="cartao sem">Do fornecedor</span></div>`;
   const k=cartoesDe(c.id)[0];
   if(!k) return `<div class="c-cartao">${pode('vincular')?`<button class="vinc" onclick="abrirCartao('${c.id}')">${I.plus}Vincular cartão</button>`:'<span class="cartao sem">Sem cartão</span>'}</div>`;
   return `<div class="c-cartao"><div class="cc-cell"><div class="cred"><span class="mini"></span><code>${esc(k.num)}</code>${cp(k.num.replace(/ /g,''),'Número copiado')}</div>
@@ -833,7 +835,7 @@ function linhaConta(c,mostraCia){
     ${titCell(c,mostraCia)}${credCell(c)}
     <div class="c-cpf">${cpf}</div>
     <div class="c-saldo saldo ${(c.saldo||0)<1000?'zero':''}"><b>${fmt(c.saldo||0)}</b><small>pontos</small></div>
-    <div class="c-custo num" style="font-weight:800;font-size:13px">${brl(c.custo)}<small style="display:block;color:var(--muted);font-size:11px;font-weight:700">milheiro</small></div>
+    ${custoCell(c)}
     ${cartaoCell(c)}${atualCell(c)}${acoesCell(c)}
     ${obsHtml(c)}
   </div>`;
@@ -845,7 +847,7 @@ function linhaPN(c,mostraCia){
     <div class="c-saldo saldo ${(c.saldo||0)<1000?'zero':''}"><b>${fmt(c.saldo||0)}</b><small>nossos</small></div>
     <div class="c-total">${c.saldoTotal?`<div class="cpf num">${fmt(c.saldoTotal)} <span style="color:var(--muted);font-weight:700">na conta</span><div class="bar"><i style="width:${share}%;background:var(--accent-2)"></i></div></div><small class="tot-s">${Math.round(share)}% é nosso</small>`:`<span class="cartao sem">Só pontos nossos</span>`}</div>
     <div class="c-taxa num">${c.taxa?`<b style="font-size:13px">${brl(c.taxa)}</b><small style="display:block;color:var(--muted);font-size:11px;font-weight:700">taxa</small>`:'<span style="color:var(--muted)">—</span>'}</div>
-    <div class="c-custo num" style="font-weight:800;font-size:13px">${brl(c.custo)}<small style="display:block;color:var(--muted);font-size:11px;font-weight:700">milheiro</small></div>
+    ${custoCell(c)}
     ${atualCell(c)}${acoesCell(c)}
     ${obsHtml(c)}
   </div>`;
@@ -1019,7 +1021,7 @@ function viewPainel(){
   ${pode('pend')&&pend?`<div class="card"><h3>Para a equipe de Fornecimento resolver</h3><div class="h-sub">Contas com problema, saldo desatualizado e sem cartão</div>${pend}
     <button class="btn sm" style="margin-top:8px" onclick="S.view='pend';render()">Ver todas</button></div>`:''}`;
 }
-const TXT_EV={papel:'mudou a função de',cpf:'ajustou os CPFs de',facial:'marcou facial em',facialOff:'tirou a facial de',uso:'usou pontos de',saldo:'ajustou o saldo de',cad:'cadastrou a conta',edit:'editou a conta',del:'excluiu a conta',cartao:'vinculou um cartão a',cartaoDel:'removeu um cartão de',prob:'marcou problema em',resolv:'resolveu o problema de',nota:'escreveu em',import:'importou a base da planilha',membro:'aprovou a entrada de'};
+const TXT_EV={custo:'mudou o milheiro de',papel:'mudou a função de',cpf:'ajustou os CPFs de',facial:'marcou facial em',facialOff:'tirou a facial de',uso:'usou pontos de',saldo:'ajustou o saldo de',cad:'cadastrou a conta',edit:'editou a conta',del:'excluiu a conta',cartao:'vinculou um cartão a',cartaoDel:'removeu um cartão de',prob:'marcou problema em',resolv:'resolveu o problema de',nota:'escreveu em',import:'importou a base da planilha',membro:'aprovou a entrada de'};
 function evHtml(h){
   const d=h.tipo==='uso'?`<span class="d neg num">−${fmt(h.pts)}</span>`:h.tipo==='saldo'?`<span class="d ${h.pts<0?'neg':'pos'} num">${h.pts<0?'−':'+'}${fmt(Math.abs(h.pts))}</span>`:`<span class="d neu">—</span>`;
   return `<div class="ev">${av({nome:h.quem})}<p><b>${esc(h.quem)}</b> ${TXT_EV[h.tipo]||h.tipo} ${h.contaNome?`<b>${esc(h.contaNome)}</b>`:''}<small>${h.cia?ciaDe(h.cia).nome+(h.sec==='pn'?' · pontos nossos':'')+' · ':''}${relTempo(toD(h.quando))}</small></p>${d}</div>`;
@@ -1069,12 +1071,12 @@ function viewCartoes(){
 function viewHist(){
   const q=S.busca.trim().toLowerCase();
   const l=HIST.filter(h=>!q||((h.contaNome||'')+' '+(h.quem||'')).toLowerCase().includes(q));
-  const tp={papel:['Função alterada','t-ext'],cpf:['CPFs ajustados','t-nossa'],facial:['Pediu facial','t-lim'],facialOff:['Facial desmarcada','t-zer'],uso:['Baixa de emissão','t-pri'],saldo:['Ajuste de saldo','t-lim'],cad:['Conta cadastrada','t-ok'],edit:['Conta editada','t-nossa'],del:['Conta excluída','t-prob'],cartao:['Cartão vinculado','t-ext'],cartaoDel:['Cartão removido','t-zer'],prob:['Problema','t-prob'],resolv:['Problema resolvido','t-ok'],import:['Importação','t-ext'],membro:['Entrada aprovada','t-ok']};
+  const tp={custo:['Milheiro alterado','t-ext'],papel:['Função alterada','t-ext'],cpf:['CPFs ajustados','t-nossa'],facial:['Pediu facial','t-lim'],facialOff:['Facial desmarcada','t-zer'],uso:['Baixa de emissão','t-pri'],saldo:['Ajuste de saldo','t-lim'],cad:['Conta cadastrada','t-ok'],edit:['Conta editada','t-nossa'],del:['Conta excluída','t-prob'],cartao:['Cartão vinculado','t-ext'],cartaoDel:['Cartão removido','t-zer'],prob:['Problema','t-prob'],resolv:['Problema resolvido','t-ok'],import:['Importação','t-ext'],membro:['Entrada aprovada','t-ok']};
   return `<div class="chips"><span class="chip on">Últimos ${l.length} movimentos</span><span class="grow"></span><button class="btn sm" onclick="exportarHist()">${I.down}Exportar CSV</button></div>
   <div class="lista tab-wrap"><table class="tab"><thead><tr><th>Quando</th><th>Quem</th><th>O quê</th><th>Conta</th><th>Companhia</th><th style="text-align:right">Pontos</th><th>CPFs</th></tr></thead><tbody>
   ${l.map(h=>{const d=toD(h.quando);const t=tp[h.tipo]||[h.tipo,'t-nossa'];return `<tr><td class="num" style="white-space:nowrap;color:var(--ink-2);font-weight:700">${d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—'}</td>
   <td><span class="quem">${av({nome:h.quem})}${esc(h.quem)}</span></td><td><span class="tag ${t[1]}">${t[0]}</span></td><td style="font-weight:800">${esc(h.contaNome||'—')}</td><td>${h.cia?ciaDe(h.cia).nome+(h.sec==='pn'?' · nossos':''):'—'}</td>
-  <td class="num" style="text-align:right;font-weight:900">${h.tipo==='uso'?'<span class="d neg">−'+fmt(h.pts)+'</span>':h.tipo==='saldo'?'<span class="d '+(h.pts<0?'neg':'pos')+'">'+(h.pts<0?'−':'+')+fmt(Math.abs(h.pts))+'</span>':'—'}</td>
+  <td class="num" style="text-align:right;font-weight:900">${h.tipo==='custo'?`<span style="color:var(--ink-2)">${brl(h.custoAntes)} → ${brl(h.custo)}</span>`:h.tipo==='uso'?'<span class="d neg">−'+fmt(h.pts)+'</span>':h.tipo==='saldo'?'<span class="d '+(h.pts<0?'neg':'pos')+'">'+(h.pts<0?'−':'+')+fmt(Math.abs(h.pts))+'</span>':'—'}</td>
   <td class="num">${h.cpfs||'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="vazio">Nenhum movimento ainda</td></tr>'}
   </tbody></table></div>`;
 }
@@ -1173,7 +1175,19 @@ function confirmar(titulo,texto,rotulo,fn,neutro,cancela){
 function contatoLinha(c,big){const ct=contato(c.titular);return ct.fones.map(f=>waLink(f,big)).join('')+(ct.tg||c.tg?tgBtn(c,big):'')}
 
 /* ----- observações ----- */
-function editarCpf(id){ S.cpfAberto=id; renderView(); setTimeout(()=>{const i=$('#cpfIn'); if(i){i.focus();i.select()}},20); }
+function custoCell(c){
+  if(S.custoAberto===c.id) return `<div class="c-custo"><div class="cpf-box"><input id="custoIn" inputmode="decimal" value="${c.custo!=null?String(c.custo.toFixed(2)).replace('.',','):''}" style="width:62px" onkeydown="if(event.key==='Enter')salvarCusto('${c.id}');if(event.key==='Escape'){S.custoAberto=null;renderView()}"><button class="ok" title="Salvar" onclick="salvarCusto('${c.id}')">${I.ok}</button></div></div>`;
+  return `<div class="c-custo num"><button class="custo-edit" title="Tocar para mudar o milheiro" onclick="editarCusto('${c.id}')">${brl(c.custo)}<small>milheiro</small></button></div>`;
+}
+function editarCusto(id){ S.custoAberto=id; S.cpfAberto=null; renderView(); setTimeout(()=>{const i=$('#custoIn'); if(i){i.focus();i.select()}},20); }
+async function salvarCusto(id){
+  const c=contaDe(id), t=$('#custoIn').value.trim(); S.custoAberto=null;
+  const m=t.match(/(\d+)[.,](\d+)/)||t.match(/(\d+)/); const v=t?(m?+(m[1]+'.'+((m[2]||'0')+'0').slice(0,2)):NaN):null;
+  if(t&&(isNaN(v)||v<=0||v>500)){ toast('Valor de milheiro inválido'); renderView(); return; }
+  if(v===(c.custo??null)){ renderView(); return; }
+  try{ await updateDoc(doc(db,'contas',id),{custo:v}); logH('custo',c,{custoAntes:c.custo??null,custo:v}); toast('Milheiro: '+brl(v)); }catch(e){erro(e)} renderView();
+}
+function editarCpf(id){ S.cpfAberto=id; S.custoAberto=null; renderView(); setTimeout(()=>{const i=$('#cpfIn'); if(i){i.focus();i.select()}},20); }
 function passoCpf(n){ const i=$('#cpfIn'); i.value=Math.max(0,(+i.value||0)+n); i.focus(); }
 async function salvarCpf(id){ const c=contaDe(id), v=Math.max(0,+$('#cpfIn').value||0); S.cpfAberto=null;
   if(v===(c.cpfs||0)){ renderView(); return; }
@@ -1209,7 +1223,7 @@ function abrirUso(id){
     ${ext&&cl?`<div class="aviso" style="background:var(--info-dim);color:var(--info);align-items:center">${I.msg}<span style="flex:1">Fornecedor externo${c.login?'':': chame para emitir'}. Registre aqui os pontos usados.</span>${cl}</div>`:''}
     ${c.login?`<div class="box"><h4>Acesso</h4><div class="linha"><span class="k">Login</span><span class="vv"><code>${esc(c.login)}</code></span>${cp(c.login,'Login copiado')}</div><div class="linha"><span class="k">Senha</span><span class="vv"><code>${esc(c.senha||'—')}</code></span>${c.senha?cp(c.senha,'Senha copiada'):''}</div>${c.token?`<div class="linha"><span class="k">Token</span><span class="vv" style="white-space:normal">${linkarFones(c.token)}</span></div>`:''}</div>`:''}
     ${ult?`<div class="obs">${I.note}<div class="ot">${linkarFones(ult.txt)}${notas.length>1?`<span class="om">+${notas.length-1} anterior${notas.length>2?'es':''}</span>`:''}</div></div>`:''}
-    ${!ext&&k?`<div class="box"><h4>Cartão para a taxa <span class="tag ${k.uso1x?'t-prob':'t-ok'}">${k.uso1x?'Somente 1x':'Liberado'}</span></h4>
+    ${k?`<div class="box"><h4>Cartão para a taxa <span class="tag ${k.uso1x?'t-prob':'t-ok'}">${k.uso1x?'Somente 1x':'Liberado'}</span></h4>
       <div class="linha"><span class="k">Número</span><span class="vv"><code>${esc(k.num)}</code></span>${cp(k.num.replace(/ /g,''),'Número copiado')}</div>
       <div class="linha"><span class="k">Validade</span><span class="vv"><code>${esc(k.val||'—')}</code></span>${k.val?cp(k.val,'Validade copiada'):''}<span class="k" style="width:auto;margin-left:10px">CVV</span><span class="vv"><code>${esc(k.cvv||'—')}</code></span>${k.cvv?cp(k.cvv,'CVV copiado'):''}</div></div>`:''}
     <div class="campos">
@@ -1276,7 +1290,7 @@ function abrirDetalhe(id){
     <div style="display:flex;gap:8px">${c.status==='problema'?(pode('resolver')?`<button class="btn res" style="flex:1;justify-content:center" onclick="resolver('${id}')">${I.ok}Marcar como resolvida</button>`:''):c.status==='zerada'||!c.saldo?'':`<button class="btn pri" style="flex:1;justify-content:center" onclick="abrirUso('${id}')">Usar conta</button>`}<button class="btn" style="flex:1;justify-content:center" onclick="ajusteSaldo('${id}')">${I.edit}Ajustar saldo</button></div>
     ${c.login||c.token?`<div class="box"><h4>Acesso</h4>${c.login?`<div class="linha"><span class="k">Login</span><span class="vv"><code>${esc(c.login)}</code></span>${cp(c.login,'Login copiado')}</div>
       <div class="linha"><span class="k">Senha</span><span class="vv"><code>${esc(c.senha||'—')}</code></span>${c.senha?cp(c.senha,'Senha copiada'):''}</div>`:''}${c.token?`<div class="linha"><span class="k">Token</span><span class="vv" style="white-space:normal">${linkarFones(c.token)}</span></div>`:''}${c.extrato?`<div class="linha"><span class="k">Extrato</span><span class="vv" style="white-space:normal">${linkarFones(c.extrato)}</span></div>`:''}${c.emissor?`<div class="linha"><span class="k">Emissor</span><span class="vv">${esc(c.emissor)}</span></div>`:''}</div>`:''}
-    ${ext?'':`<div class="box"><h4>Cartões vinculados ${pode('vincular')?`<button class="btn sm ghost" onclick="abrirCartao('${id}')">${I.plus}Vincular cartão</button>`:''}</h4>
+    ${`<div class="box"><h4>Cartões vinculados ${pode('vincular')?`<button class="btn sm ghost" onclick="abrirCartao('${id}')">${I.plus}Vincular cartão</button>`:''}</h4>
       ${ks.map(k=>`<div class="minicard"><span class="mini"></span><div><span style="font-family:ui-monospace,Menlo,monospace">${esc(k.num)}</span> ${cp(k.num.replace(/ /g,''),'Número copiado')}<small>Validade ${esc(k.val||'—')} · CVV ${esc(k.cvv||'—')}${k.uso1x?' · somente 1x':''}</small></div>${pode('cartoes')?`<button class="ic" title="Remover" onclick="removerCartao('${k.id}','${id}')">${I.trash}</button>`:''}</div>`).join('')||'<div style="color:var(--muted);font-weight:700;font-size:13px">Nenhum cartão vinculado ainda.</div>'}
     </div>`}
     <div class="box"><h4>Últimos movimentos</h4><div class="feed">${hs.map(evHtml).join('')||'<div style="color:var(--muted);font-weight:700;font-size:13px">Sem movimento ainda</div>'}</div></div>
@@ -1428,7 +1442,7 @@ async function confirmarImport(){
 function abrirCartao(contaId,cartaoId){
   const k=cartaoId?CARTOES.find(x=>x.id===cartaoId):null;
   const vinc=contaId||(k&&k.conta)||'';
-  const opts=CONTAS.filter(c=>c.sec!=='ext').sort((a,b)=>nomeCurto(a).localeCompare(nomeCurto(b)));
+  const opts=CONTAS.slice().sort((a,b)=>nomeCurto(a).localeCompare(nomeCurto(b)));
   const livres=CARTOES.filter(x=>x.ativo!==false&&!x.conta);
   ov(`<div class="modal"><div class="mh"><h2>${k?'Editar cartão':contaId?'Vincular cartão':'Adicionar cartão'}<small>${contaId&&!k?esc(nomeCurto(contaDe(contaId)))+' · '+ciaDe(contaDe(contaId).cia).nome:'Para pagar taxas das emissões'}</small></h2><button class="ic" onclick="fechar()" style="padding:6px">${I.x}</button></div>
     ${!k&&livres.length?`<label class="f">Usar um cartão já cadastrado<select id="kLivre" onchange="$('#novoK').style.display=this.value?'none':'contents'"><option value="">— cadastrar um cartão novo —</option>${livres.map(x=>`<option value="${x.id}">${esc(x.num)} · val ${esc(x.val)}</option>`).join('')}</select></label>`:''}
@@ -1438,7 +1452,7 @@ function abrirCartao(contaId,cartaoId){
       <label class="f">Validade<input id="kV" value="${k?esc(k.val):''}" placeholder="MM/AA"></label>
       <label class="f">CVV<input id="kC" value="${k?esc(k.cvv):''}" placeholder="000" inputmode="numeric"></label>
       </div>
-      <label class="f full">Vincular à conta<select id="kConta"><option value="">— deixar livre —</option>${opts.map(c=>`<option value="${c.id}" ${c.id===vinc?'selected':''}>${esc(nomeCurto(c))} · ${ciaDe(c.cia).nome}${c.sec==='pn'?' (nossos)':''}</option>`).join('')}</select></label>
+      <label class="f full">Vincular à conta<select id="kConta"><option value="">— deixar livre —</option>${opts.map(c=>`<option value="${c.id}" ${c.id===vinc?'selected':''}>${esc(nomeCurto(c))} · ${ciaDe(c.cia).nome}${c.sec==='pn'?' (nossos)':c.sec==='ext'?' (fornecedor)':''}</option>`).join('')}</select></label>
       <label class="f full" style="flex-direction:row;align-items:center;gap:9px;text-transform:none;font-size:13.5px;color:var(--ink)"><input type="checkbox" id="k1x" ${k&&k.uso1x?'checked':''} style="width:18px;height:18px;accent-color:var(--accent)"> Cartão de uso único (somente 1x)</label>
     </div>
     <div class="mf"><button class="btn" onclick="fechar()">Cancelar</button><button class="btn pri" id="kOk" onclick="salvarCartao('${cartaoId||''}')">${I.ok}Salvar cartão</button></div></div>`);
@@ -1477,7 +1491,7 @@ $('#btnTema').onclick=()=>aplicarTema(document.documentElement.dataset.tema==='e
 try{ const t=localStorage.getItem('mpf_tema'); if(t) aplicarTema(t) }catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 
-Object.assign(window,{mudaFiltro,limparFiltro,limparFiltros,editarCpf,passoCpf,salvarCpf,verComo,alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
+Object.assign(window,{editarCusto,salvarCusto,mudaFiltro,limparFiltro,limparFiltros,editarCpf,passoCpf,salvarCpf,verComo,alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
 iniciar();
 
 </script>
