@@ -889,7 +889,7 @@ function obsHtml(c){
 }
 function tagsHtml(c,mostraCia){
   const ext=c.sec==='ext';
-  const dAdd=toD(c.criado); const novo=S.ordem==='recentes'?(dAdd?`<span class="tag t-novo" title="Adicionada em ${dAdd.toLocaleString('pt-BR')}${c.criadoPor?' por '+esc(c.criadoPor):''}">adicionada ${relTempo(dAdd)}</span>`:'<span class="tag t-zer">sem data de adição</span>'):'';
+  const dAdd=toD(c.criado); const novo=S.ordem==='recentes'?(dAdd?`<span class="tag t-novo" title="Adicionada em ${dAdd.toLocaleString('pt-BR')}${c.criadoPor?' por '+esc(c.criadoPor):''}">adicionada ${c.criadoPor==='planilha'?'em '+dAdd.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):relTempo(dAdd)}</span>`:'<span class="tag t-zer">sem data de adição</span>'):'';
   return `${novo}${facialBtn(c)}${mostraCia?`<span class="tag" style="background:var(--surface-3);color:var(--ink)">${ciaDe(c.cia).nome}</span>`:''}${c.sec==='pn'||(ext&&!mostraCia&&S.grupo!=='fora')?'':`<span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span>`}${c.status==='zerada'?'<span class="tag t-zer">Zerada</span>':''}${c.status==='problema'?'<span class="tag t-prob">Com problema</span>':''}`;
 }
 function titCell(c,mostraCia){
@@ -1005,7 +1005,7 @@ function barraFiltros(total,mostrados){
 let fT=null, FBAR='';
 function alternarRecentes(){ S.ordem=S.ordem==='recentes'?'saldo':'recentes'; S.limite=POR_PAGINA; renderView(); $('#view').scrollTop=0; }
 const tAdd=c=>{const d=toD(c.criado);return d?d.getTime():-1};
-function ordenar(l){ return S.ordem==='recentes' ? l.sort((a,b)=>tAdd(b)-tAdd(a)||(b.saldo||0)-(a.saldo||0)) : l.sort((a,b)=>(b.saldo||0)-(a.saldo||0)); }
+function ordenar(l){ return S.ordem==='recentes' ? l.sort((a,b)=>tAdd(b)-tAdd(a)||(a.linhaPlanilha||0)-(b.linhaPlanilha||0)||(b.saldo||0)-(a.saldo||0)) : l.sort((a,b)=>(b.saldo||0)-(a.saldo||0)); }
 function mudaFiltro(k,el,ja){ S.filtros[k]=el.value; S.limite=POR_PAGINA; clearTimeout(fT);
   const go=()=>{ const id=el.id, pos=el.selectionStart; renderView(); const n=document.getElementById(id); if(n&&!ja){ n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){} } };
   if(ja) go(); else fT=setTimeout(go,280); }
