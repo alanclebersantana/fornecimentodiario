@@ -521,6 +521,16 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 @media (max-width:860px){ .filtros-topo{padding:8px 14px} .filtros-topo .fpanel{max-height:40vh} }
 .tag.t-novo{background:var(--info-dim);color:var(--info)}
 .logo-mp{flex:none;border-radius:10px;display:block}
+
+/* titular x fornecedor */
+.tnome.vazio{color:var(--muted);font-weight:600;font-style:italic}
+.fornl{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:12px}
+.fornl .fk{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.fornl .fn{font-weight:700;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.semc{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eef0ec;color:var(--muted)}
+.semc.forte{background:#fdecd2;color:#a3560b;border:1px solid #f3c98c}
+/* zoom padrão 75% no computador */
+@media (min-width:861px){html{zoom:.75}}
 </style>
 </head>
 <body>
@@ -670,17 +680,25 @@ function contato(t){
   nome=nome.replace(/[-–·]?\s*(telegram|whats?app)\s*/ig,' ').replace(/\s*[-–·+]\s*$/,'').replace(/\s{2,}/g,' ').trim();
   return {nome:nome||t||'(sem nome)',fones,tg};
 }
-const nomeCurto=c=>contato(c.titular).nome;
+const legado=c=>c.fornecedor===undefined;
+function titNome(c){ if(legado(c)) return c.sec==='ext'?'':contato(c.titular).nome; return c.titular||''; }
+function forn(c){
+  if(legado(c)){ const ct=contato(c.titular); return {nome:c.sec==='ext'?ct.nome:'',fones:ct.fones,tg:c.tg||(ct.tg?'sim':'')}; }
+  const f=c.fornWhats?foneValido(c.fornWhats):null;
+  return {nome:c.fornecedor||'',fones:f?[f]:[],tg:c.fornTg||''};
+}
+const temContato=f=>f.fones.length||f.tg;
+const nomeCurto=c=>titNome(c)||forn(c).nome||'(sem nome)';
 const IC_WA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.2 8L3 21l1.1-4.6A9 9 0 1 1 21 12z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z" fill="currentColor" stroke="none"/></svg>';
 const IC_TG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>';
 const IC_FACE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/></svg>';
 const facialBtn=c=>`<button class="facial ${c.facial?'on':''}" title="${c.facial?'Pediu facial'+(c.facialPor?' · marcado por '+esc(c.facialPor):'')+' · clique para desmarcar':'Marcar que esta conta pediu facial'}" onclick="event.stopPropagation();alternarFacial('${c.id}')">${IC_FACE}facial</button>`;
 const waLink=(f,big)=>`<a class="wa ${big?'big':''}" href="https://wa.me/${f.wa}" target="_blank" rel="noopener" title="Abrir no WhatsApp" onclick="event.stopPropagation()">${IC_WA}${f.txt}</a>`;
-const tgBtn=(c,big)=>`<button class="tg ${big?'big':''}" title="${c.tg?'Abrir conversa no Telegram':'Copiar nome e abrir o Telegram'}" onclick="event.stopPropagation();abrirTelegram('${c.id}')">${IC_TG}${esc(c.tg||'Telegram')}</button>`;
+const tgBtn=(c,big)=>{const t=forn(c).tg;const u=t.startsWith('@');return `<button class="tg ${big?'big':''}" title="${u?'Abrir conversa no Telegram':'Copiar o nome do fornecedor e abrir o Telegram'}" onclick="event.stopPropagation();abrirTelegram('${c.id}')">${IC_TG}${esc(u?t:'Telegram')}</button>`};
 function abrirTelegram(id){
-  const c=contaDe(id);
-  if(c.tg){ window.open('https://t.me/'+c.tg.replace(/^@/,''),'_blank','noopener'); return; }
-  copiar(nomeCurto(c),'Nome copiado · cole na busca do Telegram');
+  const c=contaDe(id), f=forn(c);
+  if(f.tg.startsWith('@')){ window.open('https://t.me/'+f.tg.slice(1),'_blank','noopener'); return; }
+  copiar(f.nome||nomeCurto(c),'Nome do fornecedor copiado · cole na busca do Telegram');
   window.open('https://web.telegram.org/k/','_blank','noopener');
 }
 function linkarFones(t){ return esc(t).replace(FONE_RE,m=>{const f=foneValido(m);return f?waLink(f):m}) }
@@ -870,22 +888,24 @@ function obsHtml(c){
   return `<div class="obs">${I.note}<div class="ot">${linkarFones(n.txt)}<span class="om">${notaMeta(n)}</span>${ant?` <button class="lk" onclick="abrirDetalhe('${c.id}')">+${ant} anterior${ant>1?'es':''}</button>`:''}</div>${pode('nota')?`<button class="ic del" title="Excluir observação" onclick="excluirNota('${c.id}',${notas.length-1})">${I.trash}</button>`:''}</div>`;
 }
 function tagsHtml(c,mostraCia){
-  const ct=contato(c.titular), ext=c.sec==='ext';
+  const ext=c.sec==='ext';
   const dAdd=toD(c.criado); const novo=S.ordem==='recentes'?(dAdd?`<span class="tag t-novo" title="Adicionada em ${dAdd.toLocaleString('pt-BR')}${c.criadoPor?' por '+esc(c.criadoPor):''}">adicionada ${relTempo(dAdd)}</span>`:'<span class="tag t-zer">sem data de adição</span>'):'';
-  return `${novo}${facialBtn(c)}${mostraCia?`<span class="tag" style="background:var(--surface-3);color:var(--ink)">${ciaDe(c.cia).nome}</span>`:''}${c.sec==='pn'||(ext&&!mostraCia&&S.grupo!=='fora')?'':`<span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span>`}${c.status==='zerada'?'<span class="tag t-zer">Zerada</span>':''}${c.status==='problema'?'<span class="tag t-prob">Com problema</span>':''}${!ext?ct.fones.map(f=>waLink(f)).join('')+(ct.tg||c.tg?tgBtn(c):''):''}`;
+  return `${novo}${facialBtn(c)}${mostraCia?`<span class="tag" style="background:var(--surface-3);color:var(--ink)">${ciaDe(c.cia).nome}</span>`:''}${c.sec==='pn'||(ext&&!mostraCia&&S.grupo!=='fora')?'':`<span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span>`}${c.status==='zerada'?'<span class="tag t-zer">Zerada</span>':''}${c.status==='problema'?'<span class="tag t-prob">Com problema</span>':''}`;
 }
 function titCell(c,mostraCia){
   const dot=c.status==='problema'?'var(--bad)':c.status==='zerada'?'var(--muted)':'var(--good)'; const tg=tagsHtml(c,mostraCia);
-  return `<div class="c-tit tit"><span class="dot" style="background:${dot}"></span><div style="min-width:0"><b onclick="abrirDetalhe('${c.id}')" title="${esc(c.titular)}">${esc(nomeCurto(c))}</b><small>${tg}</small></div></div>`;
+  const tn=titNome(c), f=forn(c), contatos=f.fones.map(x=>waLink(x)).join('')+(f.tg?tgBtn(c):'');
+  const ext=c.sec==='ext', sem=`<span class="semc ${ext?'forte':''}">sem contato</span>`;
+  const topo=tn?`<b class="tnome" onclick="abrirDetalhe('${c.id}')" title="Titular da conta">${esc(tn)}</b>`
+    :`<b class="tnome ${f.nome?'':'vazio'}" onclick="abrirDetalhe('${c.id}')" title="Fornecedor (titular não informado)">${f.nome?esc(f.nome):'Sem nome'}</b>`;
+  const fl=tn?`<div class="fornl"><span class="fk">Fornecedor</span>${f.nome?`<span class="fn">${esc(f.nome)}</span>`:''}${contatos||sem}</div>`
+    :`<div class="fornl"><span class="fk">Fornecedor</span>${contatos||sem}</div>`;
+  return `<div class="c-tit tit"><span class="dot" style="background:${dot}"></span><div style="min-width:0">${topo}${fl}<small>${tg}</small></div></div>`;
 }
 function credCell(c){
-  const ct=contato(c.titular);
-  const contatos=ct.fones.map(f=>waLink(f,true)).join('')+(ct.tg||c.tg?tgBtn(c,true):'');
-  if(c.sec==='ext'&&!c.login)
-    return `<div class="c-cred"><div class="cred-col" style="gap:5px;align-items:flex-start"><span style="font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase">Emitir com o fornecedor</span><div style="display:flex;gap:5px;flex-wrap:wrap">${contatos||'<span class="chamar">Sem contato</span>'}</div></div></div>`;
-  if(!c.login) return `<div class="c-cred"><span class="chamar">Chamar para emitir</span></div>`;
+  if(!c.login) return `<div class="c-cred"><span class="chamar">Sem login · chamar o fornecedor para emitir</span></div>`;
   return `<div class="c-cred"><div class="cred-col"><div class="cred"><span class="lbl">Login</span><code>${esc(c.login)}</code>${cp(c.login,'Login copiado')}</div>
-     <div class="cred"><span class="lbl">Senha</span><code class="senha">${esc(c.senha||'—')}</code>${c.senha?cp(c.senha,'Senha copiada'):''}</div>${c.sec==='ext'&&contatos?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:3px">${contatos}</div>`:''}</div></div>`;
+     <div class="cred"><span class="lbl">Senha</span><code class="senha">${esc(c.senha||'—')}</code>${c.senha?cp(c.senha,'Senha copiada'):''}</div></div></div>`;
 }
 function cartaoCell(c){
   const k=cartoesDe(c.id)[0];
@@ -945,7 +965,7 @@ function aplicaFiltros(l){
     if(mn!=null&&sal<mn) return false;
     if(mx!=null&&sal>mx) return false;
     if(nome&&!semAcento(c.titular).includes(nome)) return false;
-    if(resp&&!semAcento([c.token,c.extrato,c.emissor,c.por,c.facialPor,c.titular].join(' ')).includes(resp)) return false;
+    if(resp&&!semAcento([forn(c).nome,c.token,c.extrato,c.emissor,c.por,c.facialPor].join(' ')).includes(resp)) return false;
     if(f.facial==='sim'&&!c.facial) return false;
     if(f.facial==='nao'&&c.facial) return false;
     if(f.cartao==='com'&&!cartoesDe(c.id).length) return false;
@@ -958,7 +978,7 @@ function aplicaFiltros(l){
     return true;
   });
 }
-const ROT_F={addDe:'Adicionada desde',addAte:'Adicionada até',min:'Saldo a partir de',max:'Saldo até',nome:'Titular',resp:'Responsável',facial:'Facial',cartao:'Cartão',dias:'Sem atualizar há',cpfLivre:'Com CPF livre'};
+const ROT_F={resp:'Fornecedor',addDe:'Adicionada desde',addAte:'Adicionada até',min:'Saldo a partir de',max:'Saldo até',nome:'Titular',resp:'Responsável',facial:'Facial',cartao:'Cartão',dias:'Sem atualizar há',cpfLivre:'Com CPF livre'};
 function valF(k){ const v=S.filtros[k]; if(k==='addDe'||k==='addAte') return v.split('-').reverse().join('/'); if(k==='min'||k==='max'){const n=lerSaldo(v);return n!=null?fmt(n):v} if(k==='facial')return v==='sim'?'pediu facial':'sem facial'; if(k==='cartao')return v==='com'?'com cartão':'sem cartão'; if(k==='dias')return v+'+ dias'; if(k==='cpfLivre')return 'sim'; return v; }
 function barraFiltros(total,mostrados){
   const at=filtrosAtivos(), f=S.filtros;
@@ -973,7 +993,7 @@ function barraFiltros(total,mostrados){
     <label class="f">Saldo a partir de<input id="f_min" value="${esc(f.min)}" placeholder="ex.: 50000 ou 50k" oninput="mudaFiltro('min',this)"></label>
     <label class="f">Saldo até<input id="f_max" value="${esc(f.max)}" placeholder="ex.: 200000 ou 1,5 mi" oninput="mudaFiltro('max',this)"></label>
     <label class="f">Titular<input id="f_nome" value="${esc(f.nome)}" placeholder="nome do titular" oninput="mudaFiltro('nome',this)"></label>
-    <label class="f">Responsável<input id="f_resp" value="${esc(f.resp)}" placeholder="grupo, token, quem atualizou…" oninput="mudaFiltro('resp',this)"></label>
+    <label class="f">Fornecedor / responsável<input id="f_resp" value="${esc(f.resp)}" placeholder="nome do fornecedor, grupo…" oninput="mudaFiltro('resp',this)"></label>
     <label class="f">Facial<select id="f_facial" onchange="mudaFiltro('facial',this,true)"><option value="">Todas</option><option value="sim" ${f.facial==='sim'?'selected':''}>Pediu facial</option><option value="nao" ${f.facial==='nao'?'selected':''}>Sem facial</option></select></label>
     <label class="f">Cartão<select id="f_cartao" onchange="mudaFiltro('cartao',this,true)"><option value="">Todas</option><option value="com" ${f.cartao==='com'?'selected':''}>Com cartão</option><option value="sem" ${f.cartao==='sem'?'selected':''}>Sem cartão</option></select></label>
     <label class="f">Sem atualizar há (dias)<input id="f_dias" type="number" min="1" value="${esc(f.dias)}" placeholder="ex.: 7" oninput="mudaFiltro('dias',this)"></label>
@@ -991,7 +1011,7 @@ function mudaFiltro(k,el,ja){ S.filtros[k]=el.value; S.limite=POR_PAGINA; clearT
   if(ja) go(); else fT=setTimeout(go,280); }
 function limparFiltro(k){ S.filtros[k]=FILTRO0[k]; renderView(); }
 function limparFiltros(){ S.filtros={...FILTRO0}; renderView(); }
-const casaBusca=(c,q)=>(c.titular+' '+(c.login||'')+' '+(c.token||'')+' '+(c.notas||[]).map(n=>n.txt).join(' ')).toLowerCase().includes(q);
+const casaBusca=(c,q)=>(c.titular+' '+(c.fornecedor||'')+' '+(c.fornWhats||'')+' '+(c.login||'')+' '+(c.token||'')+' '+(c.notas||[]).map(n=>n.txt).join(' ')).toLowerCase().includes(q);
 function paginar(l,fn,mostraCia){
   const vis=l.slice(0,S.limite);
   return vis.map(c=>fn(c,mostraCia)).join('')+(l.length>vis.length?`<button class="btn" style="align-self:center;margin-top:6px" onclick="S.limite+=${POR_PAGINA};renderView()">Mostrar mais ${Math.min(POR_PAGINA,l.length-vis.length)} de ${l.length-vis.length} restantes</button>`:'');
@@ -1038,7 +1058,7 @@ function viewContas(){
   <div class="lhead"><span class="grow"></span>
     <span class="info">${S.ordem==='recentes'?'<b>Adicionadas mais recentemente</b> primeiro':`Do <b>maior</b> para o <b>menor</b> saldo${S.grupo==='nossas'?' · prioridade no topo':''}`}${S.grupo==='fora'?' · zeradas voltam sozinhas quando o saldo for reposto':''}${r.custo?` · custo médio <b>${brl(r.custo)}</b>`:''}${r.velhas?` · <b style="color:var(--warn)">${r.velhas} sem atualizar há +${S.grupo==='ext'?15:5} dias</b>`:''}</span></div>
   <div class="clista">
-    <div class="acc h"><span>${S.grupo==='ext'?'Fornecedor':'Titular'}</span><span>Acesso</span><span class="c-cpf">CPFs no ano</span><span>Saldo${S.ordem==='recentes'?'':' ↓'}</span><span class="c-custo">Custo</span><span class="c-cartao">Cartão para a taxa</span><span class="c-atual">Atualizado</span><span style="text-align:right">Ação</span></div>
+    <div class="acc h"><span>Titular · fornecedor</span><span>Acesso</span><span class="c-cpf">CPFs no ano</span><span>Saldo${S.ordem==='recentes'?'':' ↓'}</span><span class="c-custo">Custo</span><span class="c-cartao">Cartão para a taxa</span><span class="c-atual">Atualizado</span><span style="text-align:right">Ação</span></div>
     ${corpo}
   </div>`;
 }
@@ -1073,7 +1093,7 @@ function viewNossos(){
   ${(FBAR=barraFiltros(daAba.length,l.length),'')}
   <div class="lhead"><span class="grow"></span><span class="info">${S.ordem==='recentes'?'<b>Adicionadas mais recentemente</b> primeiro':'Do <b>maior</b> para o <b>menor</b> saldo nosso'}</span></div>
   <div class="clista">
-    <div class="acc pn h"><span>Titular</span><span>Acesso</span><span>Saldo nosso${S.ordem==='recentes'?'':' ↓'}</span><span class="c-total">Saldo total da conta</span><span class="c-taxa">Taxa</span><span class="c-custo">Custo</span><span class="c-atual">Atualizado</span><span style="text-align:right">Ação</span></div>
+    <div class="acc pn h"><span>Titular · fornecedor</span><span>Acesso</span><span>Saldo nosso${S.ordem==='recentes'?'':' ↓'}</span><span class="c-total">Saldo total da conta</span><span class="c-taxa">Taxa</span><span class="c-custo">Custo</span><span class="c-atual">Atualizado</span><span style="text-align:right">Ação</span></div>
     ${l.length?paginar(l,linhaPN):`<div class="vazio card">${daAba.length?'Nenhuma conta com esses filtros':'Nenhuma conta aqui'}</div>`}
   </div>`;
 }
@@ -1233,7 +1253,7 @@ async function importarBase(){
   const prog=t=>{IMP_EST=t; const e=$('#bProg'); if(e) e.textContent=t;};
   const ts=iso=>iso?Timestamp.fromDate(new Date(iso+'T12:00:00')):null;
   const ops=[];
-  b.contas.forEach(c=>ops.push(['contas',c.id,{cia:c.cia,sec:c.sec,titular:c.titular,token:c.token||'',login:c.login||'',senha:c.senha||'',saldo:c.saldo||0,saldoTotal:c.saldoTotal??null,taxa:c.taxa??null,custo:c.custo??null,cpfs:c.cpfs||0,status:c.status,facial:!!c.facial,facialPor:c.facial?'planilha':'',extrato:c.extrato||'',emissor:c.emissor||'',tg:'',atualizado:ts(c.atualizado),criado:ts(c.atualizado),criadoPor:c.atualizado?'planilha':'',por:'',linhaPlanilha:c.linha,abaPlanilha:c.aba,
+  b.contas.forEach(c=>ops.push(['contas',c.id,{cia:c.cia,sec:c.sec,titular:c.titular||'',fornecedor:c.fornecedor||'',fornWhats:c.fornWhats||'',fornTg:c.fornTg||'',token:c.token||'',login:c.login||'',senha:c.senha||'',saldo:c.saldo||0,saldoTotal:c.saldoTotal??null,taxa:c.taxa??null,custo:c.custo??null,cpfs:c.cpfs||0,status:c.status,facial:!!c.facial,facialPor:c.facial?'planilha':'',extrato:c.extrato||'',emissor:c.emissor||'',tg:'',atualizado:ts(c.atualizado),criado:ts(c.atualizado),criadoPor:c.atualizado?'planilha':'',por:'',linhaPlanilha:c.linha,abaPlanilha:c.aba,
     notas:(c.notas||[]).map((t,i)=>({id:c.id+'n'+i,txt:t,quem:'planilha',quando:null}))}]));
   b.cartoes.forEach(k=>ops.push(['cartoes',k.id,{conta:k.conta,num:k.num,val:k.val||'',cvv:k.cvv||'',uso1x:!!k.uso1x,ativo:true,band:''}]));
   try{
@@ -1258,7 +1278,7 @@ function confirmar(titulo,texto,rotulo,fn,neutro,cancela){
   d.onclick=e=>{if(e.target===d){fim();cancela&&cancela()}}; d.querySelector('[data-n]').onclick=()=>{fim();cancela&&cancela()}; d.querySelector('[data-s]').onclick=()=>{fim();fn()};
   document.addEventListener('keydown',esc_,true); document.body.appendChild(d); d.querySelector('[data-s]').focus();
 }
-function contatoLinha(c,big){const ct=contato(c.titular);return ct.fones.map(f=>waLink(f,big)).join('')+(ct.tg||c.tg?tgBtn(c,big):'')}
+function contatoLinha(c,big){const f=forn(c);return f.fones.map(x=>waLink(x,big)).join('')+(f.tg?tgBtn(c,big):'')}
 
 /* ----- observações ----- */
 function custoCell(c){
@@ -1371,7 +1391,8 @@ function abrirDetalhe(id){
   const cl=contatoLinha(c,true);
   ov(`<div class="drawer">
     <div class="mh"><h2>${esc(nomeCurto(c))}<small>${cia.nome} · <span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span> ${c.status!=='ok'?`<span class="tag ${c.status==='zerada'?'t-zer':'t-prob'}">${c.status==='zerada'?'Zerada':'Com problema'}</span>`:''} ${facialBtn(c)}</small></h2><button class="ic" onclick="fechar()" style="padding:6px">${I.x}</button></div>
-    ${cl?`<div style="display:flex;gap:6px;flex-wrap:wrap">${cl}</div>`:''}
+    <div class="box"><h4>Fornecedor / responsável</h4><div class="linha"><span class="k">Nome</span><span class="vv">${esc(forn(c).nome)||'<span style="color:var(--muted)">não informado</span>'}</span></div>
+      <div class="linha"><span class="k">Contato</span><span class="vv" style="display:flex;gap:6px;flex-wrap:wrap;white-space:normal">${cl||'<span class="semc forte">sem contato</span>'}</span></div></div>
     <div class="calc" style="grid-template-columns:1fr 1fr 1fr"><div><small>${pn?'Saldo nosso':'Saldo'}</small><b class="num">${fmt(c.saldo||0)}</b></div>${pn?`<div><small>Saldo total</small><b class="num" style="font-size:17px">${fmt(c.saldoTotal)}</b></div>`:`<div><small>CPFs no ano</small><b class="num" style="font-size:17px">${c.cpfs||0}${cia.limCpf?'/'+cia.limCpf:''}</b></div>`}<div><small>Custo milheiro</small><b class="num" style="font-size:17px">${brl(c.custo)}</b></div></div>
     <div style="display:flex;gap:8px">${c.status==='problema'?(pode('resolver')?`<button class="btn res" style="flex:1;justify-content:center" onclick="resolver('${id}')">${I.ok}Marcar como resolvida</button>`:''):c.status==='zerada'||!c.saldo?'':`<button class="btn pri" style="flex:1;justify-content:center" onclick="abrirUso('${id}')">Usar conta</button>`}<button class="btn" style="flex:1;justify-content:center" onclick="ajusteSaldo('${id}')">${I.edit}Ajustar saldo</button></div>
     ${c.login||c.token?`<div class="box"><h4>Acesso</h4>${c.login?`<div class="linha"><span class="k">Login</span><span class="vv"><code>${esc(c.login)}</code></span>${cp(c.login,'Login copiado')}</div>
@@ -1414,26 +1435,31 @@ function abrirConta(id){
     <div class="campos">
       <label class="f">Companhia<select id="fCia">${CIAS.map(x=>`<option value="${x.id}" ${x.id===cia?'selected':''}>${x.nome}</option>`).join('')}</select></label>
       <label class="f">Tipo<select id="fSec" onchange="$('#fTotW').style.display=this.value==='pn'?'':'none'">${Object.entries(SEC).map(([k,v])=>`<option value="${k}" ${tipoPad===k?'selected':''}>${v.n}</option>`).join('')}</select></label>
-      <label class="f full">Titular / fornecedor<input id="fTit" value="${c?esc(c.titular):''}" placeholder="Nome e telefone, ex.: João +55 11 99999-0000"></label>
+      <label class="f full">Titular da conta<input id="fTit" value="${c?esc(titNome(c)):''}" placeholder="Nome do dono da conta"></label>
+      <label class="f full">Fornecedor / responsável<input id="fForn" value="${c?esc(forn(c).nome):''}" placeholder="Quem fornece a conta"></label>
+      <label class="f">WhatsApp do fornecedor<input id="fWa" inputmode="tel" value="${c&&forn(c).fones[0]?forn(c).fones[0].txt:''}" placeholder="(11) 99999-0000"></label>
+      <label class="f">Telegram do fornecedor<input id="fTg" value="${c?esc(forn(c).tg==='sim'?'sim':forn(c).tg):''}" placeholder="@usuario, ou sim se não souber o @"></label>
       <label class="f">Login<input id="fLog" value="${c?esc(c.login):''}" placeholder="CPF, e-mail ou nº (vazio = chamar p/ emitir)"></label>
       <label class="f">Senha<input id="fSen" value="${c?esc(c.senha):''}"></label>
       <label class="f">Saldo${tipoPad==='pn'?' nosso':''}<input class="num" id="fSal" value="${c?fmt(c.saldo||0):''}" placeholder="0"></label>
       <label class="f">Custo do milheiro<input id="fCus" value="${c&&c.custo!=null?String(c.custo).replace('.',','):''}" placeholder="15,50"></label>
       <label class="f" id="fTotW" style="${tipoPad==='pn'?'':'display:none'}">Saldo total da conta<input class="num" id="fTot" value="${c&&c.saldoTotal?fmt(c.saldoTotal):''}" placeholder="opcional"></label>
       <label class="f">Token<input id="fTok" value="${c?esc(c.token||''):''}" placeholder="e-mail, SMS no grupo, discord…"></label>
-      <label class="f">@ do Telegram<input id="fTg" value="${c?esc(c.tg||''):''}" placeholder="@usuario (opcional)"></label>
       <label class="f">CPFs usados no ano<input id="fCpf" type="number" min="0" value="${c?c.cpfs||0:0}"></label>
       ${c?'':`<label class="f full">Primeira observação<textarea id="fObs" rows="2" placeholder="Ex.: usar até 3 CPFs, código SMS no grupo…"></textarea></label>`}
     </div>
     <div class="mf"><button class="btn" onclick="fechar()">Cancelar</button><button class="btn pri" id="fOk" onclick="salvarConta('${id||''}')">${I.ok}${c?'Salvar':'Cadastrar'}</button></div></div>`);
 }
 async function salvarConta(id){
-  const tit=$('#fTit').value.trim(); if(!tit){$('#fTit').focus();return}
+  const tit=$('#fTit').value.trim(), fornNome=$('#fForn').value.trim();
+  if(!tit&&!fornNome){$('#fTit').focus();toast('Informe o titular ou o fornecedor');return}
+  const waTxt=$('#fWa').value.trim(), wa=waTxt?foneValido(waTxt):null;
+  if(waTxt&&!wa){$('#fWa').focus();toast('WhatsApp inválido. Use DDD + número');return}
+  let tgT=$('#fTg').value.trim(); if(/^(sim|s|telegram)$/i.test(tgT)) tgT='sim'; else if(tgT&&!tgT.startsWith('@')) tgT='@'+tgT.replace(/\s/g,'');
   const custoTxt=$('#fCus').value.trim(); const m=custoTxt.match(/(\d+)[.,](\d+)/)||custoTxt.match(/(\d+)/);
-  let tg=$('#fTg').value.trim(); if(tg&&!tg.startsWith('@')) tg='@'+tg;
   const sec=$('#fSec').value, saldo=lerNum($('#fSal').value);
   const data={cia:$('#fCia').value,sec,titular:tit,login:$('#fLog').value.trim(),senha:$('#fSen').value.trim(),saldo,custo:m?+(m[1]+'.'+(m[2]||'0')):null,
-    saldoTotal:sec==='pn'?(lerNum($('#fTot').value)||null):null,token:$('#fTok').value.trim(),tg,cpfs:+$('#fCpf').value||0,atualizado:serverTimestamp(),por:S.eu.nome};
+    saldoTotal:sec==='pn'?(lerNum($('#fTot').value)||null):null,token:$('#fTok').value.trim(),fornecedor:fornNome,fornWhats:wa?wa.wa:'',fornTg:tgT,cpfs:+$('#fCpf').value||0,atualizado:serverTimestamp(),por:S.eu.nome};
   $('#fOk').disabled=true;
   try{
     if(id){ const c=contaDe(id); if(c.status!=='problema') data.status=saldo<1000&&sec!=='ext'?'zerada':'ok'; await updateDoc(doc(db,'contas',id),data); logH('edit',{id,...data}); toast('Conta atualizada'); }
@@ -1511,7 +1537,8 @@ async function confirmarImport(){
       const b=writeBatch(db);
       novos.slice(i,i+200).forEach(x=>{
         const ref=doc(collection(db,'contas'));
-        b.set(ref,{cia,sec,titular:x.titular,token:x.token&&!/^\d{1,2}\/\d{1,2}/.test(x.token)?x.token:'',login:x.login,senha:x.senha,saldo:x.saldo,saldoTotal:sec==='pn'?x.total:null,taxa:null,custo:x.custo,cpfs:x.cpfs,
+        const ct=contato(x.titular), w=ct.fones[0];
+        b.set(ref,{cia,sec,titular:sec==='ext'?'':ct.nome,fornecedor:sec==='ext'?ct.nome:'',fornWhats:w?w.wa:'',fornTg:ct.tg?'sim':'',token:x.token&&!/^\d{1,2}\/\d{1,2}/.test(x.token)?x.token:'',login:x.login,senha:x.senha,saldo:x.saldo,saldoTotal:sec==='pn'?x.total:null,taxa:null,custo:x.custo,cpfs:x.cpfs,
           status:x.saldo<1000&&sec!=='ext'?'zerada':'ok',tg:'',extrato:'',emissor:'',atualizado:serverTimestamp(),por:S.eu.nome,criado:serverTimestamp(),criadoPor:S.eu.nome,
           notas:x.obs?[{id:ref.id+'n0',txt:x.obs,quem:'planilha',quando:null}]:[]});
         if(x.card) b.set(doc(collection(db,'cartoes')),{...x.card,conta:ref.id,ativo:true,band:''});
