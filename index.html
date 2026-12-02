@@ -715,7 +715,7 @@ function logH(tipo,c,extra={}){
 /* =====================================================================
    PORTÃO DE ENTRADA: nome + aprovação do Fornecimento
    ===================================================================== */
-const VERSAO='1.8', VERSAO_DATA='02/12/2026';
+const VERSAO='1.9', VERSAO_DATA='02/12/2026';
 const txtVersao=()=>`Fornecimento · Milhas Plus · versão ${VERSAO} · ${VERSAO_DATA}`;
 setTimeout(()=>{const r=document.getElementById('rodape'); if(r) r.textContent=`Versão ${VERSAO} · ${VERSAO_DATA}`;});
 function portao(html){ const g=$('#portao'); g.innerHTML=`<div class="gate"><div class="gate-card">${html}<div class="gate-ver">${txtVersao()}</div></div></div>`; g.classList.remove('hide'); }
@@ -1260,7 +1260,7 @@ async function importarBase(){
   const prog=t=>{IMP_EST=t; const e=$('#bProg'); if(e) e.textContent=t;};
   const ts=iso=>iso?Timestamp.fromDate(new Date(iso+'T12:00:00')):null;
   const ops=[];
-  b.contas.forEach(c=>ops.push(['contas',c.id,{cia:c.cia,sec:c.sec,titular:c.titular||'',fornecedor:c.fornecedor||'',fornWhats:c.fornWhats||'',fornTg:c.fornTg||'',token:c.token||'',login:c.login||'',senha:c.senha||'',saldo:c.saldo||0,saldoTotal:c.saldoTotal??null,taxa:c.taxa??null,custo:c.custo??null,cpfs:c.cpfs||0,status:c.status,facial:!!c.facial,facialPor:c.facial?'planilha':'',extrato:c.extrato||'',emissor:c.emissor||'',tg:'',atualizado:ts(c.atualizado),criado:ts(c.atualizado),criadoPor:c.atualizado?'planilha':'',por:'',linhaPlanilha:c.linha,abaPlanilha:c.aba,
+  b.contas.forEach(c=>ops.push(['contas',c.id,{cia:c.cia,sec:c.sec,titular:c.titular||'',fornecedor:c.fornecedor||'',fornWhats:c.fornWhats||'',fornTg:c.fornTg||'',token:c.token||'',login:c.login||'',senha:c.senha||'',saldo:c.saldo||0,saldoTotal:c.saldoTotal??null,taxa:c.taxa??null,custo:c.custo??null,cpfs:c.cpfs||0,status:c.status,facial:!!c.facial,facialPor:c.facial?'planilha':'',extrato:c.extrato||'',emissor:c.emissor||'',tg:'',atualizado:ts(c.atualizado),criado:c.atualizado?Timestamp.fromDate(new Date(c.atualizado+'T00:00:00')):null,criadoPor:c.atualizado?'planilha':'',por:'',linhaPlanilha:c.linha,abaPlanilha:c.aba,
     notas:(c.notas||[]).map((t,i)=>({id:c.id+'n'+i,txt:t,quem:'planilha',quando:null}))}]));
   b.cartoes.forEach(k=>ops.push(['cartoes',k.id,{conta:k.conta,num:k.num,val:k.val||'',cvv:k.cvv||'',uso1x:!!k.uso1x,ativo:true,band:''}]));
   try{
