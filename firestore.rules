@@ -1,0 +1,65 @@
+rules_version = '2';
+// Regras do sistema de Fornecimento (Milhas Plus)
+// Só quem foi APROVADO pela equipe de Fornecimento enxerga contas, senhas e cartões.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado()   { return request.auth != null; }
+    function meuDoc()   { return /databases/$(database)/documents/membros/$(request.auth.uid); }
+    function membro()   { return logado() && exists(meuDoc()) && get(meuDoc()).data.status == 'aprovado'; }
+    function papelEm(l) { return membro() && get(meuDoc()).data.papel in l; }
+    function gestor()   { return papelEm(['fornecimento', 'admin']); }
+    function admin()    { return papelEm(['admin']); }
+    function donoPath() { return /databases/$(database)/documents/config/dono; }
+
+    // Quem fez o primeiro acesso e virou administrador
+    match /config/dono {
+      allow read: if logado();
+      allow create: if logado() && !exists(donoPath()) && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Registro da importação da planilha
+    match /config/importacao {
+      allow read: if membro();
+      allow write: if admin();
+    }
+
+    // Equipe: pedidos de entrada e membros aprovados
+    match /membros/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || membro());
+      allow create: if logado() && request.auth.uid == uid && (
+        // pedido de entrada comum
+        (request.resource.data.status == 'pendente' && request.resource.data.papel in ['emissao', 'fornecimento'])
+        // primeiro acesso: vira admin junto com a criação de config/dono
+        || (request.resource.data.status == 'aprovado' && request.resource.data.papel == 'admin'
+            && !exists(donoPath()) && getAfter(donoPath()).data.uid == request.auth.uid)
+      );
+      // Fornecimento aceita/recusa e muda entre Emissão e Fornecimento; só Admin mexe em Admin
+      allow update: if admin()
+        || (gestor() && resource.data.papel != 'admin' && request.resource.data.papel in ['emissao', 'fornecimento']);
+      allow delete: if admin()
+        || (gestor() && resource.data.papel != 'admin')
+        || (logado() && request.auth.uid == uid && resource.data.status == 'recusado');
+    }
+
+    // Contas: todos os aprovados leem e dão baixa; só Fornecimento/Admin criam e excluem
+    match /contas/{id} {
+      allow read, update: if membro();
+      allow create, delete: if gestor();
+    }
+
+    // Cartões: todos os aprovados vinculam; só Fornecimento/Admin apagam de vez
+    match /cartoes/{id} {
+      allow read, create, update: if membro();
+      allow delete: if gestor();
+    }
+
+    // Histórico: só acrescenta, ninguém edita nem apaga
+    match /hist/{id} {
+      allow read: if membro();
+      allow create: if membro() && request.resource.data.quemUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
