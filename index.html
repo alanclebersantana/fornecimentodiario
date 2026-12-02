@@ -715,7 +715,7 @@ function logH(tipo,c,extra={}){
 /* =====================================================================
    PORTÃO DE ENTRADA: nome + aprovação do Fornecimento
    ===================================================================== */
-const VERSAO='1.9', VERSAO_DATA='02/12/2026';
+const VERSAO='2.0', VERSAO_DATA='02/12/2026';
 const txtVersao=()=>`Fornecimento · Milhas Plus · versão ${VERSAO} · ${VERSAO_DATA}`;
 setTimeout(()=>{const r=document.getElementById('rodape'); if(r) r.textContent=`Versão ${VERSAO} · ${VERSAO_DATA}`;});
 function portao(html){ const g=$('#portao'); g.innerHTML=`<div class="gate"><div class="gate-card">${html}<div class="gate-ver">${txtVersao()}</div></div></div>`; g.classList.remove('hide'); }
@@ -1276,7 +1276,7 @@ async function importarBase(){
 
 /* ================== modais ================== */
 function fechar(){ $('#modais').innerHTML='' }
-function ov(html,lado){ $('#modais').innerHTML=`<div class="ov ${lado?'lado':''}" onclick="if(event.target===this)fechar()">${html}</div>`; }
+function ov(html,lado){ $('#modais').innerHTML=`<div class="ov ${lado?'lado':''}" ${lado?'onclick="if(event.target===this)fechar()"':''}>${html}</div>`; }
 function confirmar(titulo,texto,rotulo,fn,neutro,cancela){
   const d=document.createElement('div'); d.className='ov conf';
   d.innerHTML=`<div class="modal" style="width:420px"><div class="mh"><h2>${titulo}<small>${texto}</small></h2></div>
@@ -1611,7 +1611,7 @@ $('#busca').oninput=e=>{clearTimeout(bT);bT=setTimeout(()=>{S.busca=e.target.val
 function aplicarTema(t){const h=document.documentElement;h.dataset.tema=t;$('#btnTema span').textContent=t==='escuro'?'Modo claro':'Modo escuro';document.querySelector('meta[name=theme-color]').content=t==='escuro'?'#181C22':'#10233F';try{localStorage.setItem('mpf_tema',t)}catch(e){}}
 $('#btnTema').onclick=()=>aplicarTema(document.documentElement.dataset.tema==='escuro'?'claro':'escuro');
 try{ const t=localStorage.getItem('mpf_tema'); if(t) aplicarTema(t) }catch(e){}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#modais .ov.lado'))fechar()});
 
 Object.assign(window,{alternarRecentes,telaLogin,telaCadastro,esqueciSenha,sair,editarCusto,salvarCusto,mudaFiltro,limparFiltro,limparFiltros,editarCpf,passoCpf,salvarCpf,verComo,alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
 iniciar();
