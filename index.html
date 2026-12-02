@@ -531,7 +531,8 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 .semc.forte{background:#fdecd2;color:#a3560b;border:1px solid #f3c98c}
 /* zoom padrão 90% no computador */
 @media (min-width:861px){html{zoom:.9}}
-.rodape{flex:none;text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:5px 10px;border-top:1px solid var(--line,rgba(0,0,0,.06))}
+.nav .versao{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.45);padding:2px 12px 4px;line-height:1.35}
+@media (max-width:860px){.nav .versao{display:none}}
 .gate-ver{text-align:center;font-size:11px;font-weight:600;color:var(--muted);margin-top:14px}
 </style>
 </head>
@@ -549,6 +550,7 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
   <button class="it" data-v="equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.9 4.5 4.5"/></svg><span>Equipe</span><em class="badge or" id="bEq"></em></button>
   <div class="sp"></div>
   <button class="it tema" id="btnTema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Modo escuro</span></button>
+  <div class="versao" id="rodape"></div>
 </nav>
 <main>
   <div class="top">
@@ -561,7 +563,6 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
   <div class="cias" id="cias"></div>
   <div class="filtros-topo hide" id="filtrosTopo"></div>
   <div class="view" id="view"></div>
-  <footer class="rodape" id="rodape"></footer>
 </main>
 <div id="modais"></div>
 <div id="portao"></div>
@@ -714,9 +715,9 @@ function logH(tipo,c,extra={}){
 /* =====================================================================
    PORTÃO DE ENTRADA: nome + aprovação do Fornecimento
    ===================================================================== */
-const VERSAO='1.7', VERSAO_DATA='02/12/2026';
+const VERSAO='1.8', VERSAO_DATA='02/12/2026';
 const txtVersao=()=>`Fornecimento · Milhas Plus · versão ${VERSAO} · ${VERSAO_DATA}`;
-setTimeout(()=>{const r=document.getElementById('rodape'); if(r) r.textContent=txtVersao();});
+setTimeout(()=>{const r=document.getElementById('rodape'); if(r) r.textContent=`Versão ${VERSAO} · ${VERSAO_DATA}`;});
 function portao(html){ const g=$('#portao'); g.innerHTML=`<div class="gate"><div class="gate-card">${html}<div class="gate-ver">${txtVersao()}</div></div></div>`; g.classList.remove('hide'); }
 function fecharPortao(){ $('#portao').classList.add('hide'); $('#portao').innerHTML=''; }
 const LOGO=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><img class="logo-mp" src="${LOGO_MP}" alt="Milhas Plus" style="width:48px;height:48px"><div><h2 style="margin:0;font-size:20px;font-weight:900">Fornecimento</h2><div style="color:var(--ink-2);font-weight:700;font-size:13px">Milhas Plus · emissores</div></div></div>`;
