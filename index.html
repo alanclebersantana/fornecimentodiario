@@ -534,6 +534,92 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 .nav .versao{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.45);padding:2px 12px 4px;line-height:1.35}
 @media (max-width:860px){.nav .versao{display:none}}
 .gate-ver{text-align:center;font-size:11px;font-weight:600;color:var(--muted);margin-top:14px}
+
+/* ===== v2.1: comece pela emissão ===== */
+@media (min-width:861px){
+  body{flex-direction:column}
+  main{width:100%}
+  .nav{width:100%;flex-direction:row;align-items:center;padding:9px 24px;gap:2px;background-image:none}
+  .nav .brand{border:0;margin:0 14px 0 0;padding:0;white-space:nowrap}
+  .nav .it{padding:9px 12px;white-space:nowrap}
+  .nav .it svg{display:none}
+  .nav .it .badge{margin-left:0}
+  .nav .tema svg{display:block}
+  .nav .perfil{order:5;margin:0 0 0 8px;padding:0;border:0;background:none;display:flex;align-items:center;gap:12px}
+  .nav .perfil .seg{margin-top:0!important}
+  .nav .perfil .seg button{padding:5px 9px}
+  .nav .perfil .quem small{max-width:150px}
+  .nav .versao{padding:0 4px;color:#A9B6C8;white-space:nowrap}
+  .top{padding:14px 24px 16px}
+}
+@media (min-width:861px) and (max-width:1500px){
+  .nav .brand small,.nav .tema span{display:none}
+  .nav .it{padding:9px 9px}
+}
+@media (min-width:861px) and (max-width:1240px){
+  .nav .brand > div,.nav .versao,.nav .perfil .quem > div{display:none}
+  .nav .it{font-size:13px;padding:8px 7px}
+}
+.top{background:var(--nav-bg);color:var(--nav-text)}
+.top .sub{color:var(--nav-muted)}
+.top .btn:not(.pri){background:transparent;border-color:#4A6284;color:var(--nav-text)}
+.top .busca{color:var(--ink)}
+.perfil-m .seg{background:rgba(0,0,0,.25)}
+.perfil-m .seg button{color:var(--nav-muted)}
+.perfil-m .seg button.on{color:#fff}
+.cias{background:var(--nav-bg);border:0;padding:0 24px}
+.cia .n{color:#D3DCE8}.cia .q{color:var(--nav-muted)}
+.cia:not(.on):hover,html:not([data-tema="claro"]) .cia:not(.on):hover{background:var(--nav-hover)}
+.cia:not(.on):hover .n{color:#fff}
+.cia:not(.on):after{background:var(--nav-line)}
+.cia.on{border-color:transparent}
+.pedido{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0}
+.pedido label{font-weight:700;font-size:14px;color:#C9D4E2}
+.pedido input{display:block;margin-top:5px;height:54px;width:250px;border:0;border-radius:9px;padding:0 15px;background:#fff;color:#16202C;font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}
+.pedido input::placeholder{color:#7D8796;font-weight:700}
+.pedido input:focus{outline:3px solid #E5843D;outline-offset:1px}
+.pedido #pedPax{width:96px}
+.pedido .btn{height:54px}
+.pedido p{margin:0;font-weight:700;font-size:15px;line-height:1.4;max-width:42ch;align-self:center;padding-top:22px}
+/* linhas soltas no lugar de cartões */
+.clista{gap:0}
+.clista .acc,.clista .acc:not(.h):hover{border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;background:transparent;padding:13px 6px}
+.clista .acc:not(.h):hover{background:var(--hover)}
+.clista .acc.h{border-bottom:2px solid var(--border);padding:4px 6px 8px;margin:0}
+.clista .acc.prob{border:0;border-left:4px solid var(--bad);border-bottom:1px solid var(--border);padding-left:10px}
+.clista .bloco{margin-top:16px}
+.sobra{display:block;margin-top:2px;font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.sobra em{display:table;font-style:normal;font-weight:800;padding:1px 7px;border-radius:5px;background:var(--good-dim);color:var(--good)}
+html[data-tema="claro"] .sobra em{color:#1B6340}
+html:not([data-tema="claro"]) .semc{background:var(--surface-3);color:var(--ink-2)}
+html:not([data-tema="claro"]) .semc.forte{background:var(--warn-dim);color:var(--warn);border-color:transparent}
+/* conta indicada */
+.ped-t{font-size:18px;font-weight:900;margin:18px 0 10px}
+.ped-g{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:26px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:16px;font-weight:900}
+.ped-g span{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.acc.ind{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:18px 20px;grid-template-columns:minmax(200px,1.2fr) minmax(210px,1fr) 230px 110px 80px minmax(170px,auto);grid-template-areas:"t c k p m s" "t c k p m a" "o o o o o o";row-gap:8px}
+.ind .c-tit{grid-area:t}.ind .c-cred{grid-area:c}.ind .c-cartao{grid-area:k}.ind .c-cpf{grid-area:p}.ind .c-custo{grid-area:m}.ind .c-saldo{grid-area:s;text-align:right}.ind .c-acoes{grid-area:a}.ind .c-atual{display:none}.ind .obs{grid-area:o}
+.ind .tit b.tnome{font-size:20px;font-weight:900;letter-spacing:-.2px;white-space:normal}
+.ind .cred code{font-size:14px}.ind .saldo b{font-size:27px;letter-spacing:-.7px;line-height:1.1}
+.ind .sobra em{margin-left:auto}
+.ind .acoes{grid-template-columns:1fr 32px 32px}
+.ind .acoes > .btn.sm{width:auto;height:42px;font-size:14px}
+@media (max-width:1180px){.acc.ind{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 190px;grid-template-areas:"t c s" "p k a" "o o o"}.acc.ind .c-cpf{display:block}.ind .c-custo{display:none}}
+@media (max-width:860px){
+  .top .grow{display:none}
+  .cias{padding:0 8px}
+  .pedido{gap:8px;width:100%}
+  .pedido label:first-child{flex:1;min-width:0}
+  .pedido input{width:100%;height:48px;font-size:21px}
+  .pedido #pedPax{width:78px}
+  .pedido .btn{height:48px;padding:0 11px}
+  .pedido p{padding:0;font-size:13.5px;max-width:none;width:100%}
+  .em-pedido .perfil-m{order:6}
+  .top.em-pedido .busca{width:auto;flex:1 1 200px}
+  .clista .acc,.clista .acc:not(.h):hover{padding:14px 2px}
+  .acc.ind{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t s" "c c" "k k" "p p" "o o" "a a";padding:14px}
+  .ind .saldo b{font-size:21px}.ind .tit b.tnome{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -554,7 +640,13 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 </nav>
 <main>
   <div class="top">
-    <div><h1 id="titulo">Contas</h1><div class="sub" id="sub"></div></div>
+    <div id="tituloBox"><h1 id="titulo">Contas</h1><div class="sub" id="sub"></div></div>
+    <form class="pedido hide" id="pedido" onsubmit="return false">
+      <label>Quantos pontos você precisa?<input id="pedPts" inputmode="text" autocomplete="off" placeholder="Ex.: 85.000"></label>
+      <label>Passageiros<input id="pedPax" type="number" min="1" max="99" value="1"></label>
+      <button type="button" class="btn hide" id="pedLimpar">Limpar</button>
+      <p id="pedRes" role="status"></p>
+    </form>
     <div class="grow"></div>
     <div class="perfil-m" id="verComoM"></div>
     <label class="busca" id="buscaBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="busca" placeholder="Buscar…"></label>
@@ -612,7 +704,7 @@ const POR_PAGINA=60;
 /* ================== estado ================== */
 let app, auth, db;
 const FILTRO0={min:'',max:'',nome:'',resp:'',facial:'',cartao:'',dias:'',cpfLivre:false,addDe:'',addAte:''};
-const S={uid:null,eu:null,view:'contas',cia:'smiles',ciaPN:'smiles',grupo:'nossas',busca:'',notaAberta:null,limite:POR_PAGINA,pronto:false,verComo:null,filtros:{...FILTRO0},filtroAberto:false,cpfAberto:null,pnAba:'ok',ordem:'saldo'};
+const S={uid:null,eu:null,view:'contas',cia:'smiles',ciaPN:'smiles',grupo:'nossas',busca:'',notaAberta:null,limite:POR_PAGINA,pronto:false,verComo:null,filtros:{...FILTRO0},filtroAberto:false,cpfAberto:null,pnAba:'ok',ordem:'saldo',pts:0,pax:1};
 let CONTAS=[], CARTOES=[], HIST=[], MEMBROS=[], IMPORT_INFO=null;
 const unsubs=[];
 
@@ -715,7 +807,7 @@ function logH(tipo,c,extra={}){
 /* =====================================================================
    PORTÃO DE ENTRADA: nome + aprovação do Fornecimento
    ===================================================================== */
-const VERSAO='2.0', VERSAO_DATA='02/12/2026';
+const VERSAO='2.1', VERSAO_DATA='28/12/2026';
 const txtVersao=()=>`Fornecimento · Milhas Plus · versão ${VERSAO} · ${VERSAO_DATA}`;
 setTimeout(()=>{const r=document.getElementById('rodape'); if(r) r.textContent=`Versão ${VERSAO} · ${VERSAO_DATA}`;});
 function portao(html){ const g=$('#portao'); g.innerHTML=`<div class="gate"><div class="gate-card">${html}<div class="gate-ver">${txtVersao()}</div></div></div>`; g.classList.remove('hide'); }
@@ -865,6 +957,8 @@ function irCiaPN(id){S.ciaPN=id;S.pnAba='ok';S.notaAberta=null;S.limite=POR_PAGI
 function renderTop(){
   $('#titulo').textContent=TIT[S.view][0];
   $('#sub').textContent=TIT[S.view][1];
+  const emPed=S.view==='contas'&&CONTAS.some(c=>c.sec!=='pn');
+  $('#pedido').classList.toggle('hide',!emPed); $('#tituloBox').classList.toggle('hide',emPed); $('.top').classList.toggle('em-pedido',emPed);
   $('#buscaBox').classList.toggle('hide',!['contas','nossos','hist','cartoes'].includes(S.view));
   $('#busca').placeholder=S.view==='contas'||S.view==='nossos'?'Buscar em todas as companhias…':'Buscar…';
   let a='';
@@ -897,7 +991,7 @@ function obsHtml(c){
 function tagsHtml(c,mostraCia){
   const ext=c.sec==='ext';
   const dAdd=toD(c.criado); const novo=S.ordem==='recentes'?(dAdd?`<span class="tag t-novo" title="Adicionada em ${dAdd.toLocaleString('pt-BR')}${c.criadoPor?' por '+esc(c.criadoPor):''}">adicionada ${c.criadoPor==='planilha'?'em '+dAdd.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):relTempo(dAdd)}</span>`:'<span class="tag t-zer">sem data de adição</span>'):'';
-  return `${novo}${facialBtn(c)}${mostraCia?`<span class="tag" style="background:var(--surface-3);color:var(--ink)">${ciaDe(c.cia).nome}</span>`:''}${c.sec==='pn'||(ext&&!mostraCia&&S.grupo!=='fora')?'':`<span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span>`}${c.status==='zerada'?'<span class="tag t-zer">Zerada</span>':''}${c.status==='problema'?'<span class="tag t-prob">Com problema</span>':''}`;
+  return `${novo}${facialBtn(c)}${mostraCia?`<span class="tag" style="background:var(--surface-3);color:var(--ink)">${ciaDe(c.cia).nome}</span>`:''}${c.sec==='pn'||(ext&&!mostraCia&&S.grupo!=='fora'&&!pedindo())?'':`<span class="tag ${SEC[c.sec].t}">${SEC[c.sec].n}</span>`}${c.status==='zerada'?'<span class="tag t-zer">Zerada</span>':''}${c.status==='problema'?'<span class="tag t-prob">Com problema</span>':''}`;
 }
 function titCell(c,mostraCia){
   const dot=c.status==='problema'?'var(--bad)':c.status==='zerada'?'var(--muted)':'var(--good)'; const tg=tagsHtml(c,mostraCia);
@@ -928,15 +1022,21 @@ function acoesCell(c){
   else b=`<button class="btn sm pri" onclick="abrirUso('${c.id}')">Usar</button>`;
   return `<div class="c-acoes acoes">${b}${pode('nota')?`<button class="ic ic-nota" title="Nova observação" onclick="abrirNota('${c.id}')">${I.noteplus}</button>`:'<span></span>'}<button class="ic" title="Detalhes" onclick="abrirDetalhe('${c.id}')">${I.dots}</button></div>`;
 }
-function linhaConta(c,mostraCia){
+const pedindo=()=>S.view==='contas'&&S.pts>0;
+function sobraHtml(c){
+  if(!pedindo()) return '<small>pontos</small>';
+  const x=(c.saldo||0)-S.pts;
+  return `<span class="sobra">${x<1000?'<em>Zera a conta</em>':''}${x?'sobra'+(x===1?' ':'m ')+fmt(x):'sem sobra'}</span>`;
+}
+function linhaConta(c,mostraCia,indicada){
   const cia=ciaDe(c.cia);
   const pct=cia.limCpf? (c.cpfs||0)/cia.limCpf:0;
   const cpf=S.cpfAberto===c.id?`<div class="cpf-box"><button onclick="passoCpf(-1)">−</button><input id="cpfIn" type="number" min="0" value="${c.cpfs||0}" onkeydown="if(event.key==='Enter')salvarCpf('${c.id}');if(event.key==='Escape'){S.cpfAberto=null;renderView()}"><button onclick="passoCpf(1)">+</button><button class="ok" title="Salvar" onclick="salvarCpf('${c.id}')">${I.ok}</button></div>`
     : `<button class="cpf cpf-edit num" title="Tocar para mudar os CPFs usados" onclick="editarCpf('${c.id}')">${c.cpfs||0}${cia.limCpf?'/'+cia.limCpf:''} CPFs${cia.limCpf?`<div class="bar"><i class="${pct>.85?'b':pct>.6?'w':''}" style="width:${Math.min(100,pct*100)}%"></i></div>`:''}</button>`;
-  return `<div class="acc ${c.status==='problema'?'prob':''}" id="r-${c.id}">
+  return `<div class="acc ${indicada===true?'ind':''} ${c.status==='problema'?'prob':''}" id="r-${c.id}">
     ${titCell(c,mostraCia)}${credCell(c)}
     <div class="c-cpf">${cpf}</div>
-    <div class="c-saldo saldo ${(c.saldo||0)<1000?'zero':''}"><b>${fmt(c.saldo||0)}</b><small>pontos</small></div>
+    <div class="c-saldo saldo ${(c.saldo||0)<1000?'zero':''}"><b>${fmt(c.saldo||0)}</b>${sobraHtml(c)}</div>
     ${custoCell(c)}
     ${cartaoCell(c)}${atualCell(c)}${acoesCell(c)}
     ${obsHtml(c)}
@@ -992,7 +1092,7 @@ function barraFiltros(total,mostrados){
   const chips=at.map(k=>`<span class="fchip">${ROT_F[k]}: <b>${esc(valF(k))}</b><button onclick="limparFiltro('${k}')" title="Tirar filtro">${I.x}</button></span>`).join('');
   return `<div class="fbar">
     <button class="btn sm ${S.filtroAberto||at.length?'on-f':''}" onclick="S.filtroAberto=!S.filtroAberto;renderView()">${I.filtro}Filtros${at.length?` <em class="fcount">${at.length}</em>`:''}</button>
-    <button class="btn sm ${S.ordem==='recentes'?'on-f':''}" title="Mostrar primeiro as últimas contas adicionadas" onclick="alternarRecentes()">${I.relogio}Adicionadas recentemente${S.ordem==='recentes'?` <span style="margin-left:2px">${I.x}</span>`:''}</button>
+    ${pedindo()?'':`<button class="btn sm ${S.ordem==='recentes'?'on-f':''}" title="Mostrar primeiro as últimas contas adicionadas" onclick="alternarRecentes()">${I.relogio}Adicionadas recentemente${S.ordem==='recentes'?` <span style="margin-left:2px">${I.x}</span>`:''}</button>`}
     ${chips}${at.length?`<button class="btn sm ghost" onclick="limparFiltros()">Limpar filtros</button>`:''}
     ${at.length?`<span class="info" style="margin-left:auto"><b>${mostrados}</b> de ${total} contas</span>`:''}
   </div>
@@ -1038,8 +1138,26 @@ function viewBusca(pn){
   return `<div class="lhead"><span class="info"><b>${l.length}</b> conta${l.length!==1?'s':''} encontrada${l.length!==1?'s':''} para “${esc(S.busca.trim())}” em todas as companhias</span><span class="grow"></span><button class="btn sm" onclick="limparBusca()">${I.x}Limpar busca</button></div>
   <div class="clista">${l.length?paginar(l,pn?linhaPN:linhaConta,true):'<div class="vazio card">Nada encontrado</div>'}</div>`;
 }
+/* pedido de emissão: a conta com o saldo mais próximo do pedido (que cubra) vem primeiro,
+   acima de prioridade e de grupo. Quem não cobre os pontos ou os CPFs não aparece. */
+const cobrePedido=c=>{ const lim=ciaDe(c.cia).limCpf; return (c.saldo||0)>=S.pts&&(!lim||lim-(c.cpfs||0)>=S.pax); };
+const maisPerto=(a,b)=>(a.saldo||0)-(b.saldo||0)||(b.sec==='pri')-(a.sec==='pri');
+function viewPedido(){
+  const q=S.busca.trim().toLowerCase(), emBusca=q.length>=2;
+  const base=CONTAS.filter(c=>c.sec!=='pn'&&c.status==='ok'&&(emBusca?casaBusca(c,q):c.cia===S.cia));
+  const cobrem=base.filter(cobrePedido), l=aplicaFiltros(cobrem).sort(maisPerto), top=l[0];
+  const onde=emBusca?'todas as companhias':ciaDe(S.cia).nome, fora=base.length-cobrem.length, n=x=>x+' conta'+(x===1?'':'s');
+  $('#pedRes').textContent=(l.length?`${n(l.length)} ${l.length===1?'atende':'atendem'} em ${onde}.`:`Nenhuma conta atende em ${onde}.`)+(fora?` ${n(fora)} sem saldo ou CPF suficiente ${fora===1?'ficou':'ficaram'} de fora.`:'');
+  FBAR=barraFiltros(cobrem.length,l.length);
+  if(!top) return `<div class="vazio">${cobrem.length?'Nenhuma conta com esses filtros. Limpe os filtros para ver as que atendem.':`Nenhuma conta cobre ${fmt(S.pts)} pontos para ${S.pax} passageiro${S.pax===1?'':'s'}. Veja outra companhia ou diminua o pedido.`}</div>`;
+  const grupos=['nossas','lim','ext'].map(g=>{ const cs=l.filter(c=>c!==top&&GRUPOS[g].secs.includes(c.sec)); if(!cs.length) return '';
+    return `<h2 class="ped-g">${GRUPOS[g].n}<span>${GRUPOS[g].secs.includes(top.sec)?'mais ':''}${n(cs.length)}, da menor sobra para a maior</span></h2><div class="clista">${paginar(cs,linhaConta,emBusca)}</div>`; }).join('');
+  return `<h2 class="ped-t">Saldo mais próximo do que você precisa</h2>${linhaConta(top,emBusca,true)}${grupos}`;
+}
 function viewContas(){
   if(!CONTAS.some(c=>c.sec!=='pn')) return vazioBase();
+  if(pedindo()) return viewPedido();
+  $('#pedRes').textContent='';
   if(S.busca.trim().length>=2) return viewBusca(false);
   const cia=ciaDe(S.cia), r=resumoGrupo(S.grupo);
   const btn=g=>{const G=GRUPOS[g],tem=temGrupo(S.cia,g),rr=resumoGrupo(g);
@@ -1349,6 +1467,7 @@ function abrirUso(id){
     ${cia.limCpf&&!pn?`<div style="font-size:12.5px;font-weight:700;color:var(--ink-2)" id="uCpfInfo">CPFs no ano: ${c.cpfs||0}/${cia.limCpf}</div>`:''}
     <div class="mf"><button class="btn ghost" onclick="marcarProb('${id}')">${I.warn}Não funcionou</button><span style="flex:1"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn pri" id="uOk" onclick="confirmarUso('${id}')">${I.ok}Dar baixa</button></div>
   </div>`);
+  if(pedindo()){ $('#uPts').value=S.pts; $('#uCpf').value=S.pax; calcUso(id); }
   setTimeout(()=>$('#uPts')?.focus(),50);
 }
 function calcUso(id){
@@ -1371,7 +1490,7 @@ async function confirmarUso(id){
       if(obs) upd.notas=arrayUnion({id:Date.now().toString(36),txt:obs,quem:S.eu.nome,quando:Date.now()});
       tx.update(ref,upd);
     });
-    logH('uso',c0,{pts:p,cpfs:cpf}); fechar(); toast(`Baixa de ${fmt(p)} pontos registrada`);
+    logH('uso',c0,{pts:p,cpfs:cpf}); fechar(); if(pedindo()) limparPedido(); toast(`Baixa de ${fmt(p)} pontos registrada`);
     setTimeout(()=>$('#r-'+id)?.classList.add('flash'),150);
   }catch(e){ $('#uOk')&&($('#uOk').disabled=false); erro(e) }
 }
@@ -1606,6 +1725,19 @@ function render(){ if(!S.pronto) return; if((S.view==='equipe'&&!pode('equipe'))
 function limparBusca(){S.busca='';$('#busca').value='';S.limite=POR_PAGINA;render()}
 
 document.querySelectorAll('.nav .it[data-v]').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;S.busca='';$('#busca').value='';S.notaAberta=null;S.limite=POR_PAGINA;render();$('#view').scrollTop=0});
+/* campo "Quantos pontos você precisa?": aceita 85000, 85.000, 85 mil, 85k, 1,5 mi */
+let pT=null;
+function lerPedido(){
+  const el=$('#pedPts'), t=el.value;
+  if(/^[\d.\s]*$/.test(t)){ const v=lerNum(t); el.value=v?fmt(v):''; }
+  S.pts=Math.max(0,lerSaldo(el.value)||0); S.pax=Math.max(1,lerNum($('#pedPax').value)||1);
+  $('#pedLimpar').classList.toggle('hide',!t);
+  S.limite=POR_PAGINA; S.notaAberta=null; S.cpfAberto=null; S.custoAberto=null;
+  clearTimeout(pT); pT=setTimeout(()=>{ renderView(); $('#view').scrollTop=0; },120);
+}
+function limparPedido(){ $('#pedPts').value=''; $('#pedPax').value=1; lerPedido(); }
+$('#pedPts').oninput=lerPedido; $('#pedPax').oninput=lerPedido;
+$('#pedLimpar').onclick=()=>{ limparPedido(); $('#pedPts').focus(); };
 let bT=null;
 $('#busca').oninput=e=>{clearTimeout(bT);bT=setTimeout(()=>{S.busca=e.target.value;S.limite=POR_PAGINA;renderTop();renderView()},180)};
 function aplicarTema(t){const h=document.documentElement;h.dataset.tema=t;$('#btnTema span').textContent=t==='escuro'?'Modo claro':'Modo escuro';document.querySelector('meta[name=theme-color]').content=t==='escuro'?'#181C22':'#10233F';try{localStorage.setItem('mpf_tema',t)}catch(e){}}
