@@ -593,6 +593,14 @@ button.tg.big{font-size:13px;padding:6px 12px 6px 10px}
 html[data-tema="claro"] .sobra em{color:#1B6340}
 html:not([data-tema="claro"]) .semc{background:var(--surface-3);color:var(--ink-2)}
 html:not([data-tema="claro"]) .semc.forte{background:var(--warn-dim);color:var(--warn);border-color:transparent}
+.imp-passos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.imp-passos > div{background:var(--surface-2);border-radius:11px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.imp-passos b{font-size:15px;font-weight:900}.imp-passos div > span:not(.btn){font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:8px;overflow-wrap:anywhere}
+.imp-passos .btn{margin-top:auto;text-decoration:none;box-sizing:border-box}
+.imp-colar summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--ink-2);margin-bottom:10px}
+#iPrev td:last-child{min-width:160px}
+#iPrev .imp-mot{white-space:normal;min-width:170px;font-size:12px;font-weight:700;color:var(--warn);margin-top:3px}#iPrev .imp-mot.e{color:var(--bad)}
+@media (max-width:640px){.imp-passos{grid-template-columns:1fr}}
 /* conta indicada */
 .ped-t{font-size:18px;font-weight:900;margin:18px 0 10px}
 .ped-g{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:26px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:16px;font-weight:900}
@@ -807,7 +815,7 @@ function logH(tipo,c,extra={}){
 /* =====================================================================
    PORTÃO DE ENTRADA: nome + aprovação do Fornecimento
    ===================================================================== */
-const VERSAO='2.1', VERSAO_DATA='28/12/2026';
+const VERSAO='2.2', VERSAO_DATA='29/12/2026';
 const txtVersao=()=>`Fornecimento · Milhas Plus · versão ${VERSAO} · ${VERSAO_DATA}`;
 setTimeout(()=>{const r=document.getElementById('rodape'); if(r) r.textContent=`Versão ${VERSAO} · ${VERSAO_DATA}`;});
 function portao(html){ const g=$('#portao'); g.innerHTML=`<div class="gate"><div class="gate-card">${html}<div class="gate-ver">${txtVersao()}</div></div></div>`; g.classList.remove('hide'); }
@@ -1612,66 +1620,148 @@ function cartaoDeTexto(ctxt){
   else { const r=nums.slice(u); const v=r[0]||''; cvv=r[1]||''; if(v.length===4){const a=+v.slice(0,2),b=+v.slice(2); val=a>12&&b>=1&&b<=12?v.slice(2)+'/'+v.slice(0,2):v.slice(0,2)+'/'+v.slice(2)} else val=v; }
   return {num:dig.slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 '),val,cvv,uso1x:/1\s*x/i.test(ctxt)};
 }
+function lerCia(t){
+  const n=semAcento(t).trim(); if(!n) return null;
+  if(/american|advantage/.test(n)) return 'aa';
+  return (CIAS.find(c=>semAcento(c.nome)===n||n.split(/\s+/)[0]===c.id)||{}).id||'?';
+}
+function lerTipo(t){
+  const n=semAcento(t).trim(); if(!n) return null;
+  return /pontos/.test(n)?'pn':/priorid/.test(n)?'pri':/cupom/.test(n)?'cupom':/liminar/.test(n)?'lim':/extern|fornec/.test(n)?'ext':/nossa/.test(n)?'nossa':'?';
+}
+/* validade: 05/30, 05/2030, 0530 ou a data que o Excel gera quando a célula não é texto */
+function lerValidade(t){
+  t=String(t||'').trim(); if(!t) return '';
+  if(/^\d{5}$/.test(t)&&+t>40000&&+t<80000){ const d=new Date(Date.UTC(1899,11,30)+t*864e5); return String(d.getUTCMonth()+1).padStart(2,'0')+'/'+String(d.getUTCFullYear()).slice(-2); }
+  const m=t.match(/^(\d{1,2})\s*[\/.-]\s*(\d{4}|\d{2})$/)||t.match(/^(\d{2})(\d{2})$/);
+  return m&&+m[1]>=1&&+m[1]<=12?m[1].padStart(2,'0')+'/'+m[2].slice(-2):null;
+}
+const lerInt=t=>lerNum(String(t).trim().replace(/[.,]\d{1,2}$/,''));
 function mapear(rows){
   let idx={token:0,titular:1,login:2,senha:3,saldo:4,obs:5,custo:6,cpf:7,cartao:9}, start=0;
   const h=rows[0]&&rows[0].map(x=>x.toLowerCase());
   if(h&&h.some(x=>x.includes('titular'))){
     idx={}; start=1;
-    h.forEach((x,i)=>{ if(x.includes('titular'))idx.titular=i; else if(x.includes('login'))idx.login=i; else if(x.includes('senha'))idx.senha=i; else if(x.includes('saldo nosso')||(x.startsWith('saldo')&&!x.includes('total')&&idx.saldo==null))idx.saldo=i; else if(x.includes('saldo total'))idx.total=i; else if(x.includes('observa')&&idx.obs==null)idx.obs=i; else if(x.includes('custo')&&idx.custo==null)idx.custo=i; else if(x.includes('cart'))idx.cartao=i; else if(x==='cpf')idx.cpf=i; else if(x.includes('token')||x==='data')idx.token=i; });
+    h.forEach((x,i)=>{ if(x.includes('titular'))idx.titular=i; else if(x.startsWith('companhia'))idx.cia=i; else if(x==='tipo')idx.tipo=i; else if(x.includes('whatsapp'))idx.whats=i; else if(x==='telegram')idx.tg=i; else if(x==='fornecedor')idx.forn=i; else if(x==='validade')idx.val=i; else if(x==='cvv')idx.cvv=i; else if(x.startsWith('uso '))idx.uso=i; else if(x.includes('login'))idx.login=i; else if(x.includes('senha'))idx.senha=i; else if(x.includes('saldo nosso')||(x.startsWith('saldo')&&!x.includes('total')&&idx.saldo==null))idx.saldo=i; else if(x.includes('saldo total'))idx.total=i; else if(x.includes('observa')&&idx.obs==null)idx.obs=i; else if((x.includes('custo')||x==='milheiro')&&idx.custo==null)idx.custo=i; else if(x.includes('cart'))idx.cartao=i; else if(x==='cpf'||x.startsWith('cpfs'))idx.cpf=i; else if(x.includes('token')||x==='data')idx.token=i; });
   }
-  return rows.slice(start).map(r=>{
-    const g=k=>idx[k]!=null?(r[idx[k]]||''):'';
+  const ciaP=$('#iCia').value, secP=$('#iSec').value;
+  return rows.slice(start).map((r,n)=>{
+    const g=k=>idx[k]!=null?(r[idx[k]]||''):'', erros=[], avisos=[];
     const custoTxt=g('custo'); const m=custoTxt.match(/(\d+)[,.](\d+)/)||custoTxt.match(/(\d+)/);
     let login=g('login'); let obs=g('obs'); if(/^chamar/i.test(login)){login='';obs=obs||'Chamar para emitir'}
-    return {titular:g('titular'),login,senha:g('senha')==='-'?'':g('senha'),saldo:lerNum(g('saldo')),total:lerNum(g('total'))||null,obs,custo:m?+(m[1]+'.'+(m[2]||'0')):null,cpfs:lerNum(g('cpf')),card:cartaoDeTexto(g('cartao')),token:g('token')};
-  }).filter(x=>x.titular||x.login);
+    const cia=lerCia(g('cia'))||ciaP, sec=lerTipo(g('tipo'))||secP, ct=contato(g('titular'));
+    if(cia==='?') erros.push('companhia não reconhecida'); if(sec==='?') erros.push('tipo não reconhecido');
+    /* sem coluna de fornecedor (planilha antiga), o nome do fornecedor externo vem na coluna titular */
+    const sep=idx.forn!=null, titular=sep?(g('titular')?ct.nome:''):sec==='ext'?'':(g('titular')?ct.nome:''), fornecedor=sep?g('forn'):sec==='ext'?ct.nome:'';
+    if(sep&&sec==='ext'&&!fornecedor) erros.push('falta o fornecedor'); if(sep&&sec!=='ext'&&!titular) erros.push('falta o titular');
+    const w=g('whats')?foneValido(g('whats')):ct.fones[0]; if(g('whats')&&!w) avisos.push('WhatsApp inválido, não será gravado');
+    const t=g('tg'), tg=t?(/^n([aã]o)?$/i.test(t)?'':/^s(im)?$/i.test(t)?'sim':'@'+t.replace(/^@/,'')):ct.tg?'sim':'';
+    let card=null;
+    if(idx.val!=null||idx.cvv!=null){
+      const nt=g('cartao'), dig=nt.replace(/\D/g,''), val=lerValidade(g('val')), cvv=g('cvv').replace(/\D/g,'');
+      if(/arredondado/.test(nt)) erros.push('o Excel arredondou o número do cartão: deixe a célula como Texto e digite de novo');
+      else if(dig){ if(dig.length<13||dig.length>16) erros.push('número do cartão incompleto'); if(val===null) erros.push('validade deve ser MM/AA'); if(cvv&&(cvv.length<3||cvv.length>4)) erros.push('CVV deve ter 3 ou 4 números');
+        card={num:dig.replace(/(\d{4})(?=\d)/g,'$1 '),val:val||'',cvv,uso1x:/^s/i.test(g('uso'))}; }
+    } else card=cartaoDeTexto(g('cartao'));
+    if(sep&&!g('saldo')) avisos.push('sem saldo'+(sec==='ext'?'':', entra como zerada'));
+    return {linha:n+start+1,cia,sec,erros,avisos,titular,fornecedor,fornWhats:w?w.wa:'',fornTg:tg,login,senha:g('senha')==='-'?'':g('senha'),saldo:lerInt(g('saldo')),total:lerInt(g('total'))||null,obs,custo:m?+(m[1]+'.'+(m[2]||'0')):null,cpfs:lerInt(g('cpf')),card,token:g('token')};
+  }).filter(x=>x.titular||x.fornecedor||x.login||x.saldo);
+}
+/* lê .xlsx no próprio navegador, sem biblioteca externa: devolve as linhas separadas por tabulação */
+async function lerXlsx(buf){
+  const dv=new DataView(buf), u8=new Uint8Array(buf), txt=new TextDecoder(); let e=buf.byteLength-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error('este arquivo não é uma planilha .xlsx');
+  const arq={}; let p=dv.getUint32(e+16,true);
+  for(let i=dv.getUint16(e+10,true);i>0;i--){
+    const nl=dv.getUint16(p+28,true); arq[txt.decode(u8.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),t:dv.getUint32(p+20,true),o:dv.getUint32(p+42,true)};
+    p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+  }
+  const xml=async n=>{ const a=arq[n]; if(!a) return null; const i=a.o+30+dv.getUint16(a.o+26,true)+dv.getUint16(a.o+28,true), d=u8.subarray(i,i+a.t);
+    const s=a.m===0?txt.decode(d):await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    return new DOMParser().parseFromString(s,'application/xml'); };
+  const tg=(n,t)=>n?[...n.getElementsByTagNameNS('*',t)]:[];
+  const wb=await xml('xl/workbook.xml'), rel=await xml('xl/_rels/workbook.xml.rels'), abas=tg(wb,'sheet');
+  const aba=abas.find(x=>semAcento(x.getAttribute('name')).trim()==='contas')||abas[0];
+  if(!aba) throw new Error('a planilha está vazia');
+  const rid=[...aba.attributes].find(x=>x.localName==='id'&&x.namespaceURI)?.value, alvo=tg(rel,'Relationship').find(x=>x.getAttribute('Id')===rid)?.getAttribute('Target')||'';
+  const folha=await xml(alvo.startsWith('/')?alvo.slice(1):'xl/'+alvo); if(!folha) throw new Error('não foi possível abrir a aba Contas');
+  const texto=n=>tg(n,'t').filter(x=>x.parentNode.localName!=='rPh').map(x=>x.textContent).join('');
+  const ss=tg(await xml('xl/sharedStrings.xml'),'si').map(texto);
+  return tg(folha,'row').map(l=>{ const r=[]; let k=-1;
+    tg(l,'c').forEach(c=>{ const ref=(c.getAttribute('r')||'').match(/^[A-Z]+/); k=ref?[...ref[0]].reduce((s,x)=>s*26+x.charCodeAt(0)-64,0)-1:k+1;
+      const t=c.getAttribute('t'), v=tg(c,'v')[0]?.textContent??''; let o=t==='s'?ss[+v]??'':t==='inlineStr'?texto(c):t==='e'?'':v;
+      if((!t||t==='n')&&v!==''){ o=String(Number(v)); if(Number(v)>=1e15) o+=' (arredondado)'; }
+      r[k]=o.replace(/[\t\r\n]+/g,' ').trim(); });
+    return Array.from(r,x=>x||'').join('\t'); }).filter(x=>x.trim()).join('\n');
 }
 let IMP=[];
 function abrirImport(){
   const pn=S.view==='nossos';
   ov(`<div class="modal" style="width:880px">
-    <div class="mh"><h2>Importar contas<small>Copie as linhas da planilha (com ou sem o cabeçalho) e cole aqui. Também aceita arquivo .csv</small></h2><button class="ic" onclick="fechar()" style="padding:6px">${I.x}</button></div>
-    <div class="campos" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto">
-      <label class="f">Companhia<select id="iCia">${CIAS.map(x=>`<option value="${x.id}" ${x.id===(pn?S.ciaPN:S.cia)?'selected':''}>${x.nome}</option>`).join('')}</select></label>
-      <label class="f">Entram como<select id="iSec" onchange="previaImport()">${Object.entries(SEC).map(([k,v])=>`<option value="${k}" ${(pn?'pn':S.grupo==='ext'?'ext':S.grupo==='lim'?'lim':'nossa')===k?'selected':''}>${v.n}</option>`).join('')}</select></label>
-      <label class="f">Arquivo<span class="btn" style="height:42px;position:relative;overflow:hidden">${I.up}Escolher .csv<input type="file" accept=".csv,.txt,.tsv" onchange="lerArquivo(this)" style="position:absolute;inset:0;opacity:0;cursor:pointer"></span></label>
+    <div class="mh"><h2>Importar contas<small>Preencha a planilha modelo e envie o arquivo, ou cole as linhas</small></h2><button class="ic" onclick="fechar()" style="padding:6px">${I.x}</button></div>
+    <div class="imp-passos">
+      <div><b>1. Baixe e preencha</b><span>Uma conta por linha. Pode misturar companhias e tipos.</span><a class="btn" href="modelo-importar-contas.xlsx" download="modelo-importar-contas.xlsx">${I.down}Baixar planilha modelo</a></div>
+      <div><b>2. Envie preenchida</b><span id="iArq">Aceita .xlsx e .csv. Nada é gravado antes de você conferir.</span><span class="btn pri" style="position:relative;overflow:hidden">${I.up}Escolher arquivo<input id="iFile" type="file" aria-label="Escolher arquivo" accept=".xlsx,.csv,.txt,.tsv" onchange="lerArquivo(this)" style="position:absolute;inset:0;opacity:0;cursor:pointer"></span></div>
     </div>
-    <label class="f">Linhas da planilha<textarea id="iTxt" rows="5" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:pre" placeholder="Cole aqui (Ctrl+V)…" oninput="previaImport()"></textarea></label>
+    <details class="imp-colar"><summary>Colar linhas ou escolher companhia e tipo padrão</summary>
+    <div class="campos">
+      <label class="f">Companhia, se a linha não disser<select id="iCia">${CIAS.map(x=>`<option value="${x.id}" ${x.id===(pn?S.ciaPN:S.cia)?'selected':''}>${x.nome}</option>`).join('')}</select></label>
+      <label class="f">Tipo, se a linha não disser<select id="iSec" onchange="previaImport()">${Object.entries(SEC).map(([k,v])=>`<option value="${k}" ${(pn?'pn':S.grupo==='ext'?'ext':S.grupo==='lim'?'lim':'nossa')===k?'selected':''}>${v.n}</option>`).join('')}</select></label>
+    </div>
+    <label class="f" style="margin-top:12px">Linhas da planilha<textarea id="iTxt" rows="5" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:pre" placeholder="Cole aqui (Ctrl+V)…" oninput="previaImport()"></textarea></label>
     <div style="font-size:12px;font-weight:700;color:var(--muted)">Colunas reconhecidas pelo cabeçalho: titular, login, senha, saldo, observações, custo, CPF, cartão. Sem cabeçalho, vale a ordem da planilha de Fornecimento (token, titular, login, senha, saldo, observações, custo, CPF, emissor, cartão).</div>
+    </details>
     <div id="iPrev"></div>
     <div class="mf"><span id="iRes" style="font-size:13px;font-weight:800;color:var(--ink-2);align-self:center"></span><span style="flex:1"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn pri" id="iOk" onclick="confirmarImport()" disabled style="opacity:.5">${I.ok}Importar</button></div>
   </div>`);
-  $('#iCia').onchange=previaImport; setTimeout(()=>$('#iTxt').focus(),50);
+  $('#iCia').onchange=previaImport; IMP=[];
 }
-function lerArquivo(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{$('#iTxt').value=r.result;previaImport()}; r.readAsText(f,'utf-8'); }
+async function lerArquivo(inp){
+  const f=inp.files[0]; if(!f) return; inp.value='';
+  $('#iTxt').value=''; previaImport(); $('#iArq').textContent='Lendo '+f.name+'…';
+  try{
+    const buf=await f.arrayBuffer(); let t;
+    if(/\.xls$/i.test(f.name)) throw new Error('salve o arquivo como .xlsx e envie de novo');
+    if(/\.xlsx$/i.test(f.name)) t=await lerXlsx(buf);
+    else { try{ t=new TextDecoder('utf-8',{fatal:true}).decode(buf) }catch(e){ t=new TextDecoder('windows-1252').decode(buf) } }
+    if(!$('#iTxt')) return;
+    $('#iTxt').value=t; previaImport();
+    $('#iArq').textContent=IMP.length?f.name:f.name+': nenhuma conta preenchida na aba Contas.';
+  }catch(e){ if($('#iArq')) $('#iArq').textContent='Não foi possível ler o arquivo.'; erro(e); }
+}
 function previaImport(){
-  const cia=$('#iCia').value, pn=$('#iSec').value==='pn'; IMP=mapear(parseLinhas($('#iTxt').value));
+  IMP=mapear(parseLinhas($('#iTxt').value));
   const chave=l=>{const d=(l||'').replace(/\D/g,'');return d.length>=6?d:(l||'').toLowerCase().trim()};
-  const base=new Set(CONTAS.filter(c=>c.cia===cia&&(c.sec==='pn')===pn&&c.login).map(c=>chave(c.login)));
-  IMP.forEach(x=>{ x.dup=!!(x.login&&base.has(chave(x.login))); });
-  const novos=IMP.filter(x=>!x.dup);
-  $('#iPrev').innerHTML=IMP.length?`<div class="lista tab-wrap" style="max-height:260px;overflow:auto"><table class="tab"><thead><tr><th></th><th>Titular</th><th>Login</th><th>Senha</th><th style="text-align:right">Saldo</th><th>Custo</th><th>Cartão</th><th>Observação</th></tr></thead><tbody>
-    ${IMP.map(x=>`<tr style="${x.dup?'opacity:.55':''}"><td>${x.dup?'<span class="tag t-zer">Já existe</span>':'<span class="tag t-ok">Nova</span>'}</td><td style="font-weight:800;white-space:nowrap">${esc(contato(x.titular).nome)}</td><td style="white-space:nowrap"><code>${esc(x.login)}</code></td><td><code>${esc(x.senha)}</code></td><td class="num" style="text-align:right;font-weight:900">${fmt(x.saldo)}</td><td class="num" style="white-space:nowrap">${brl(x.custo)}</td><td style="white-space:nowrap">${x.card?'•••• '+x.card.num.slice(-4)+' · '+esc(x.card.val):'—'}</td><td style="color:var(--ink-2)">${esc(x.obs)||'—'}</td></tr>`).join('')}
+  const k=x=>x.cia+(x.sec==='pn'?'|pn|':'|')+chave(x.login);
+  const base=new Set(CONTAS.filter(c=>c.login).map(k)), vistos=new Set();
+  IMP.forEach(x=>{ x.dup=x.rep=false; if(x.erros.length||!x.login) return; const c=k(x); x.dup=base.has(c); x.rep=!x.dup&&vistos.has(c); vistos.add(c); x.fora=x.dup||x.rep; });
+  IMP.forEach(x=>{ x.fora=x.dup||x.rep||x.erros.length>0; });
+  const novos=IMP.filter(x=>!x.fora), errs=IMP.filter(x=>x.erros.length), reps=IMP.length-novos.length-errs.length;
+  const tag=x=>x.erros.length?'<span class="tag t-prob">Corrigir</span>':x.dup?'<span class="tag t-zer">Já existe</span>':x.rep?'<span class="tag t-zer">Repetida</span>':'<span class="tag t-ok">Nova</span>';
+  const mot=x=>[...x.erros,...x.avisos].join('; ');
+  $('#iPrev').innerHTML=IMP.length?`<div class="lista tab-wrap" style="max-height:300px;overflow:auto"><table class="tab"><thead><tr><th>Linha</th><th></th><th>Companhia</th><th>Tipo</th><th>Titular</th><th>Login</th><th>Senha</th><th style="text-align:right">Saldo</th><th>Custo</th><th>Cartão</th><th>Observação</th></tr></thead><tbody>
+    ${[...errs,...IMP.filter(x=>!x.erros.length)].map(x=>`<tr style="${x.dup||x.rep?'opacity:.55':''}"><td class="num">${x.linha}</td><td>${tag(x)}${mot(x)?`<div class="imp-mot ${x.erros.length?'e':''}">${esc(mot(x))}</div>`:''}</td><td>${x.cia==='?'?'—':ciaDe(x.cia).nome}</td><td>${SEC[x.sec]?.n||'—'}</td><td><b>${esc(x.titular||'—')}</b>${x.fornecedor?`<div style="color:var(--ink-2);font-size:12px">${esc(x.fornecedor)}</div>`:''}</td><td><code>${esc(x.login)||'—'}</code></td><td><code>${esc(x.senha)||'—'}</code></td><td class="num" style="text-align:right;font-weight:900">${fmt(x.saldo)}</td><td class="num">${brl(x.custo)}</td><td>${x.card?'•••• '+esc(x.card.num.slice(-4))+' · '+esc(x.card.val):'—'}</td><td style="color:var(--ink-2)">${esc(x.obs)||'—'}</td></tr>`).join('')}
   </tbody></table></div>`:'';
-  $('#iRes').textContent=IMP.length?`${novos.length} nova${novos.length!==1?'s':''}${IMP.length-novos.length?` · ${IMP.length-novos.length} já existe${IMP.length-novos.length>1?'m':''} (fica de fora)`:''}`:'';
+  const pl=(n,a,b)=>n+' '+(n===1?a:b);
+  $('#iRes').textContent=IMP.length?[pl(novos.length,'conta nova','contas novas'),errs.length?pl(errs.length,'para corrigir','para corrigir'):'',reps?pl(reps,'repetida','repetidas'):''].filter(Boolean).join(', ')+(IMP.length>novos.length?' (só as novas entram)':''):'';
   const b=$('#iOk'); b.disabled=!novos.length; b.style.opacity=novos.length?1:.5; b.innerHTML=I.ok+'Importar '+(novos.length||'')+' conta'+(novos.length===1?'':'s');
 }
 async function confirmarImport(){
-  const cia=$('#iCia').value, sec=$('#iSec').value; const novos=IMP.filter(x=>!x.dup); $('#iOk').disabled=true;
+  const novos=IMP.filter(x=>!x.fora); if(!novos.length) return; const {cia,sec}=novos[0]; $('#iOk').disabled=true;
   try{
     for(let i=0;i<novos.length;i+=200){
       const b=writeBatch(db);
       novos.slice(i,i+200).forEach(x=>{
         const ref=doc(collection(db,'contas'));
-        const ct=contato(x.titular), w=ct.fones[0];
-        b.set(ref,{cia,sec,titular:sec==='ext'?'':ct.nome,fornecedor:sec==='ext'?ct.nome:'',fornWhats:w?w.wa:'',fornTg:ct.tg?'sim':'',token:x.token&&!/^\d{1,2}\/\d{1,2}/.test(x.token)?x.token:'',login:x.login,senha:x.senha,saldo:x.saldo,saldoTotal:sec==='pn'?x.total:null,taxa:null,custo:x.custo,cpfs:x.cpfs,
-          status:x.saldo<1000&&sec!=='ext'?'zerada':'ok',tg:'',extrato:'',emissor:'',atualizado:serverTimestamp(),por:S.eu.nome,criado:serverTimestamp(),criadoPor:S.eu.nome,
+        b.set(ref,{cia:x.cia,sec:x.sec,titular:x.titular,fornecedor:x.fornecedor,fornWhats:x.fornWhats,fornTg:x.fornTg,token:x.token&&!/^\d{1,2}\/\d{1,2}/.test(x.token)?x.token:'',login:x.login,senha:x.senha,saldo:x.saldo,saldoTotal:x.sec==='pn'?x.total:null,taxa:null,custo:x.custo,cpfs:x.cpfs,
+          status:x.saldo<1000&&x.sec!=='ext'?'zerada':'ok',tg:'',extrato:'',emissor:'',atualizado:serverTimestamp(),por:S.eu.nome,criado:serverTimestamp(),criadoPor:S.eu.nome,
           notas:x.obs?[{id:ref.id+'n0',txt:x.obs,quem:'planilha',quando:null}]:[]});
         if(x.card) b.set(doc(collection(db,'cartoes')),{...x.card,conta:ref.id,ativo:true,band:''});
       });
       await b.commit();
     }
-    logH('cad',null,{contaNome:`${novos.length} contas importadas`,cia}); fechar();
+    new Set(novos.map(x=>x.cia)).forEach(k=>{ const n=novos.filter(x=>x.cia===k).length; logH('cad',null,{contaNome:n===1?'1 conta importada':`${n} contas importadas`,cia:k}); }); fechar();
     if(sec==='pn'){S.view='nossos';S.ciaPN=cia} else {S.view='contas';S.cia=cia;S.grupo=Object.keys(GRUPOS).find(g=>GRUPOS[g].secs.includes(sec))}
     render(); toast(`${novos.length} conta${novos.length>1?'s':''} importada${novos.length>1?'s':''}`);
   }catch(e){ $('#iOk').disabled=false; erro(e) }
