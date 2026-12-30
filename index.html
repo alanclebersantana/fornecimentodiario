@@ -613,17 +613,17 @@ html:not([data-tema="claro"]) .semc.forte{background:var(--warn-dim);color:var(-
 .est-top ~ .lista{margin-top:14px}
 .est th:not(:first-child),.est td:not(:first-child){text-align:right;white-space:nowrap}
 .est td{font-size:14px}.est td b{font-weight:900}.est td small{display:block;font-size:12px;font-weight:700;color:var(--warn)}
-.est-c{cursor:pointer}.est-c.on td{background:var(--surface-2)}
-.est-b,.est-n{all:unset;cursor:pointer;font-weight:800}.est-b{display:inline-flex;align-items:center;gap:9px;font-size:15px;white-space:nowrap}
+.est-c td,.tab .est-c:hover td{background:var(--surface-2);border-top:2px solid var(--border)}.est-f{cursor:pointer}.est-f td{padding-top:8px;padding-bottom:8px}.est-f td:first-child{padding-left:33px}.est-f.on td{font-weight:800}.est-m{margin-right:-4px}
+.est-b,.est-n{all:unset;font-weight:800}button.est-b,.est-n{cursor:pointer}.est-f .est-b{font-size:14px;font-weight:700}.est-b{display:inline-flex;align-items:center;gap:9px;font-size:15px;white-space:nowrap}
 .est-b:focus-visible,.est-n:focus-visible{outline:3px solid #E5843D;outline-offset:3px;border-radius:4px}
-.est-b i{width:10px;height:10px;border-radius:50%}.est-b .seta svg{width:14px;height:14px;display:block;color:var(--muted)}.est-c.on .seta{transform:rotate(180deg)}
-.est-l td{padding-top:7px;padding-bottom:7px;font-size:13.5px}.est-l td:first-child{padding-left:33px}.est-n{font-weight:700}.est-n:hover{text-decoration:underline}
-.est-s{color:var(--warn);font-weight:700}
+.est-b i{width:10px;height:10px;border-radius:50%}.est-b .seta svg{width:14px;height:14px;display:block;color:var(--muted)}.est-f.on .seta{transform:rotate(180deg)}
+.est-l td{padding-top:7px;padding-bottom:7px;font-size:13.5px}.est-l td:first-child{padding-left:54px}.est-n{font-weight:700}.est-n:hover{text-decoration:underline}
+.est-s,.est-f .est-s{color:var(--warn);font-weight:700}
 .est tfoot td{border-top:2px solid var(--ink);font-weight:900;font-size:15px}
 .est-fora{display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 4px 24px;font-size:13.5px;font-weight:600;color:var(--ink-2)}.est-fora b{color:var(--ink)}
 @media (max-width:860px){
   .nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.nav .it{min-width:58px;flex:1 0 auto;box-sizing:border-box;text-align:center}
-  .tab.est{min-width:0!important}.est th,.est td:not(:first-child){font-size:13px}.est th{font-size:10.5px!important}.est-l td:first-child{padding-left:20px!important}
+  .tab.est{min-width:0!important}.est .est-m{display:none}.est th:first-child{white-space:normal}.est-f .est-b{gap:6px}.est th,.est td:not(:first-child){font-size:13px}.est th{font-size:10.5px!important}.est-f td:first-child{padding-left:20px!important}.est-l td:first-child{padding-left:28px!important}
   .est :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(6)){display:none}.est th,.est td{padding-left:9px;padding-right:9px}.est tfoot td{font-size:13px}.est-l td:first-child{white-space:normal}
   .est-top{grid-template-columns:1fr}.est-top > div{padding:14px 16px}.est-top > div + div{border-left:0;border-top:1px solid var(--border)}.est-top b{font-size:28px}
 }
@@ -842,7 +842,7 @@ function logH(tipo,c,extra={}){
 /* =====================================================================
    PORTÃO DE ENTRADA: nome + aprovação do Fornecimento
    ===================================================================== */
-const VERSAO='2.3', VERSAO_DATA='30/12/2026';
+const VERSAO='2.4', VERSAO_DATA='30/12/2026';
 const txtVersao=()=>`Fornecimento · Milhas Plus · versão ${VERSAO} · ${VERSAO_DATA}`;
 setTimeout(()=>{const r=document.getElementById('rodape'); if(r) r.textContent=`Versão ${VERSAO} · ${VERSAO_DATA}`;});
 function portao(html){ const g=$('#portao'); g.innerHTML=`<div class="gate"><div class="gate-card">${html}<div class="gate-ver">${txtVersao()}</div></div></div>`; g.classList.remove('hide'); }
@@ -1264,7 +1264,12 @@ function viewNossos(){
    Conta sem milheiro entra nos pontos, mas não no valor, e a tela avisa. */
 function somaEstoque(l){
   const com=l.filter(c=>c.custo>0), pts=a=>a.reduce((s,c)=>s+(c.saldo||0),0), pc=pts(com), valor=com.reduce((s,c)=>s+(c.saldo||0)/1000*c.custo,0);
-  return {n:l.length,pts:pts(l),valor,medio:pc?valor/pc*1000:null,semN:l.length-com.length,semPts:pts(l)-pc};
+  return {n:l.length,pts:pts(l),valor,semN:l.length-com.length,semPts:pts(l)-pc};
+}
+/* separa as contas pelo milheiro cadastrado, do menor para o maior; sem milheiro fica no fim */
+function faixasMilheiro(l){
+  const m=new Map(); l.forEach(c=>{const k=c.custo>0?Number(c.custo).toFixed(2):''; m.has(k)?m.get(k).push(c):m.set(k,[c]);});
+  return [...m].map(([k,x])=>({k,l:x,s:somaEstoque(x)})).sort((a,b)=>(a.k===''?1:0)-(b.k===''?1:0)||a.k-b.k);
 }
 const valorConta=c=>c.custo>0?(c.saldo||0)/1000*c.custo:null;
 function abrirEstoque(id){ S.estAberta=S.estAberta===id?null:id; renderView(); }
@@ -1275,17 +1280,19 @@ function viewEstoque(){
   const pl=n=>fmt(n)+' conta'+(n===1?'':'s'), pct=v=>t.valor?(v/t.valor*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
   const velhas=est.filter(c=>{const d=toD(c.atualizado);return d&&dias(d)>5}).length;
   const cias=CIAS.map(c=>({c,l:est.filter(x=>x.cia===c.id)})).filter(x=>x.l.length).map(x=>({...x,s:somaEstoque(x.l)})).sort((a,b)=>b.s.valor-a.s.valor||b.s.pts-a.s.pts);
-  const linhas=cias.map(({c,l,s})=>{ const ab=S.estAberta===c.id;
-    return `<tr class="est-c ${ab?'on':''}" onclick="abrirEstoque('${c.id}')"><td><button class="est-b" aria-expanded="${ab}"><i style="background:${c.cor}"></i>${c.nome}<span class="seta">${I.down}</span></button></td><td class="num">${fmt(s.n)}</td><td class="num"><b>${fmt(s.pts)}</b></td><td class="num">${brl(s.medio)}</td><td class="num"><b>${s.n===s.semN?'—':brl(s.valor)}</b>${s.semN?`<small>${s.semN} sem milheiro</small>`:''}</td><td class="num">${pct(s.valor)}</td></tr>`
-    +(ab?l.slice().sort((a,b)=>(b.saldo||0)-(a.saldo||0)).map(x=>`<tr class="est-l"><td><button class="est-n" onclick="abrirDetalhe('${x.id}')">${esc(nomeCurto(x))}</button> <span class="tag ${SEC[x.sec].t}">${SEC[x.sec].n}</span></td><td></td><td class="num">${fmt(x.saldo||0)}</td><td class="num">${x.custo>0?brl(x.custo):'<span class="est-s">sem milheiro</span>'}</td><td class="num">${brl(valorConta(x))}</td><td></td></tr>`).join(''):''); }).join('');
+  const linhas=cias.map(({c,l,s})=>{ const fx=faixasMilheiro(l), nv=fx.filter(f=>f.k).length;
+    return `<tr class="est-c"><td><span class="est-b"><i style="background:${c.cor}"></i>${c.nome}</span></td><td class="num">${fmt(s.n)}</td><td class="num"><b>${fmt(s.pts)}</b></td><td>${nv>1?nv+' valores':''}</td><td class="num"><b>${s.n===s.semN?'—':brl(s.valor)}</b></td><td class="num">${pct(s.valor)}</td></tr>`
+    +fx.map(f=>{ const id=c.id+'|'+f.k, ab=S.estAberta===id, nome=f.k?'<span class="est-m">Milheiro</span>'+brl(+f.k):'Sem milheiro';
+      return `<tr class="est-f ${ab?'on':''}" onclick="abrirEstoque('${id}')"><td><button class="est-b ${f.k?'':'est-s'}" aria-expanded="${ab}">${nome}<span class="seta">${I.down}</span></button></td><td class="num">${fmt(f.s.n)}</td><td class="num">${fmt(f.s.pts)}</td><td class="num">${f.k?brl(+f.k):'—'}</td><td class="num">${f.k?brl(f.s.valor):'—'}</td><td class="num">${f.k?pct(f.s.valor):''}</td></tr>`
+      +(ab?f.l.slice().sort((a,b)=>(b.saldo||0)-(a.saldo||0)).map(x=>`<tr class="est-l"><td><button class="est-n" onclick="abrirDetalhe('${x.id}')">${esc(nomeCurto(x))}</button> <span class="tag ${SEC[x.sec].t}">${SEC[x.sec].n}</span></td><td></td><td class="num">${fmt(x.saldo||0)}</td><td class="num">${x.custo>0?brl(x.custo):'—'}</td><td class="num">${brl(valorConta(x))}</td><td></td></tr>`).join(''):''); }).join(''); }).join('');
   return `
   <div class="est-top">
     <div><span>Pontos em estoque</span><b class="num">${fmt(t.pts)}</b><small>${pl(t.n)} em ${cias.length} companhia${cias.length===1?'':'s'}</small></div>
-    <div><span>Valor total</span><b class="num">${brl(t.valor)}</b><small>milheiro médio ${brl(t.medio)}</small></div>
+    <div><span>Valor total</span><b class="num">${brl(t.valor)}</b><small>cada conta calculada pelo próprio milheiro</small></div>
   </div>
   ${t.semN?`<div class="est-av">${I.warn}<span><b>${pl(t.semN)} sem milheiro cadastrado</b> (${fmt(t.semPts)} pontos). ${t.semN===1?'Ela conta':'Elas contam'} nos pontos, mas não no valor em reais.</span></div>`:''}
   ${velhas?`<div class="est-av">${I.relogio}<span><b>${pl(velhas)} sem atualizar há mais de 5 dias.</b> O saldo real pode ser diferente.</span></div>`:''}
-  ${cias.length?`<div class="lista tab-wrap"><table class="tab est"><thead><tr><th>Companhia</th><th>Contas</th><th>Pontos</th><th>Milheiro médio</th><th>Valor em reais</th><th>Parte do valor</th></tr></thead><tbody>${linhas}</tbody><tfoot><tr><td>Total</td><td class="num">${fmt(t.n)}</td><td class="num">${fmt(t.pts)}</td><td class="num">${brl(t.medio)}</td><td class="num">${brl(t.valor)}</td><td></td></tr></tfoot></table></div>`:'<div class="vazio">Nenhuma conta nossa com saldo.</div>'}
+  ${cias.length?`<div class="lista tab-wrap"><table class="tab est"><thead><tr><th>Companhia e milheiro</th><th>Contas</th><th>Pontos</th><th>Milheiro</th><th>Valor em reais</th><th>Parte do valor</th></tr></thead><tbody>${linhas}</tbody><tfoot><tr><td>Total</td><td class="num">${fmt(t.n)}</td><td class="num">${fmt(t.pts)}</td><td></td><td class="num">${brl(t.valor)}</td><td></td></tr></tfoot></table></div>`:'<div class="vazio">Nenhuma conta nossa com saldo.</div>'}
   ${prob.n||pn.n?`<div class="est-fora"><b>Fora deste total</b>${prob.n?`<span>Contas nossas com problema: ${fmt(prob.pts)} pontos em ${pl(prob.n)}</span>`:''}${pn.n?`<span>Pontos Nossos: ${fmt(pn.pts)} pontos em ${pl(pn.n)}, ${brl(pn.valor)}</span>`:''}</div>`:''}`;
 }
 function viewPainel(){
