@@ -601,6 +601,32 @@ html:not([data-tema="claro"]) .semc.forte{background:var(--warn-dim);color:var(-
 #iPrev td:last-child{min-width:160px}
 #iPrev .imp-mot{white-space:normal;min-width:170px;font-size:12px;font-weight:700;color:var(--warn);margin-top:3px}#iPrev .imp-mot.e{color:var(--bad)}
 @media (max-width:640px){.imp-passos{grid-template-columns:1fr}}
+/* estoque */
+.est-top{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:16px 0 14px}
+.est-top > div{padding:20px 24px;min-width:0}.est-top > div + div{border-left:1px solid var(--border)}
+.est-top span{display:block;font-size:14px;font-weight:700;color:var(--ink-2)}
+.est-top b{display:block;font-size:36px;font-weight:900;letter-spacing:-1px;line-height:1.2}
+.est-top > div + div b{color:var(--accent-2)}
+.est-top small{font-size:13px;font-weight:600;color:var(--ink-2)}
+.est-av{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;font-weight:600;color:var(--ink-2);margin:0 4px 9px}.est-av b{color:var(--ink)}
+.est-av svg{width:17px;height:17px;flex:none;color:var(--warn);margin-top:1px}
+.est-top ~ .lista{margin-top:14px}
+.est th:not(:first-child),.est td:not(:first-child){text-align:right;white-space:nowrap}
+.est td{font-size:14px}.est td b{font-weight:900}.est td small{display:block;font-size:12px;font-weight:700;color:var(--warn)}
+.est-c{cursor:pointer}.est-c.on td{background:var(--surface-2)}
+.est-b,.est-n{all:unset;cursor:pointer;font-weight:800}.est-b{display:inline-flex;align-items:center;gap:9px;font-size:15px;white-space:nowrap}
+.est-b:focus-visible,.est-n:focus-visible{outline:3px solid #E5843D;outline-offset:3px;border-radius:4px}
+.est-b i{width:10px;height:10px;border-radius:50%}.est-b .seta svg{width:14px;height:14px;display:block;color:var(--muted)}.est-c.on .seta{transform:rotate(180deg)}
+.est-l td{padding-top:7px;padding-bottom:7px;font-size:13.5px}.est-l td:first-child{padding-left:33px}.est-n{font-weight:700}.est-n:hover{text-decoration:underline}
+.est-s{color:var(--warn);font-weight:700}
+.est tfoot td{border-top:2px solid var(--ink);font-weight:900;font-size:15px}
+.est-fora{display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 4px 24px;font-size:13.5px;font-weight:600;color:var(--ink-2)}.est-fora b{color:var(--ink)}
+@media (max-width:860px){
+  .nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.nav .it{min-width:58px;flex:1 0 auto;box-sizing:border-box;text-align:center}
+  .tab.est{min-width:0!important}.est th,.est td:not(:first-child){font-size:13px}.est th{font-size:10.5px!important}.est-l td:first-child{padding-left:20px!important}
+  .est :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(6)){display:none}.est th,.est td{padding-left:9px;padding-right:9px}.est tfoot td{font-size:13px}.est-l td:first-child{white-space:normal}
+  .est-top{grid-template-columns:1fr}.est-top > div{padding:14px 16px}.est-top > div + div{border-left:0;border-top:1px solid var(--border)}.est-top b{font-size:28px}
+}
 /* conta indicada */
 .ped-t{font-size:18px;font-weight:900;margin:18px 0 10px}
 .ped-g{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:26px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:16px;font-weight:900}
@@ -637,6 +663,7 @@ html:not([data-tema="claro"]) .semc.forte{background:var(--warn-dim);color:var(-
   <div class="perfil"><div class="quem" id="quem"></div><div id="verComo"></div></div>
   <button class="it" data-v="contas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4"/></svg><span>Contas</span></button>
   <button class="it" data-v="nossos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.2 3-2.2s3 .8 3 2.1c0 3-6 1.6-6 4.6 0 1.3 1.3 2.2 3 2.2s3-.9 3-2.3"/></svg><span>Pontos Nossos</span></button>
+  <button class="it" data-v="estoque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Estoque</span></button>
   <button class="it" data-v="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Painel</span></button>
   <button class="it" data-v="cartoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Cartões</span></button>
   <button class="it" data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Histórico</span></button>
@@ -712,7 +739,7 @@ const POR_PAGINA=60;
 /* ================== estado ================== */
 let app, auth, db;
 const FILTRO0={min:'',max:'',nome:'',resp:'',facial:'',cartao:'',dias:'',cpfLivre:false,addDe:'',addAte:''};
-const S={uid:null,eu:null,view:'contas',cia:'smiles',ciaPN:'smiles',grupo:'nossas',busca:'',notaAberta:null,limite:POR_PAGINA,pronto:false,verComo:null,filtros:{...FILTRO0},filtroAberto:false,cpfAberto:null,pnAba:'ok',ordem:'saldo',pts:0,pax:1};
+const S={uid:null,eu:null,view:'contas',cia:'smiles',ciaPN:'smiles',grupo:'nossas',busca:'',notaAberta:null,limite:POR_PAGINA,pronto:false,verComo:null,filtros:{...FILTRO0},filtroAberto:false,cpfAberto:null,pnAba:'ok',ordem:'saldo',pts:0,pax:1,estAberta:null};
 let CONTAS=[], CARTOES=[], HIST=[], MEMBROS=[], IMPORT_INFO=null;
 const unsubs=[];
 
@@ -730,8 +757,8 @@ const papelReal=()=>S.eu?.papel||'emissao';
 const papel=()=>papelReal()==='admin'&&S.verComo?S.verComo:papelReal();
 const pode=a=>({
   emissao:['usar','saldo','prob','nota','vincular'],
-  fornecimento:['usar','saldo','prob','nota','vincular','cadastrar','editar','cartoes','excluir','resolver','pend','equipe'],
-  admin:['usar','saldo','prob','nota','vincular','cadastrar','editar','cartoes','excluir','resolver','pend','equipe','admin']
+  fornecimento:['usar','saldo','prob','nota','vincular','cadastrar','editar','cartoes','excluir','resolver','pend','estoque','equipe'],
+  admin:['usar','saldo','prob','nota','vincular','cadastrar','editar','cartoes','excluir','resolver','pend','estoque','equipe','admin']
 })[papel()].includes(a);
 const visivel=c=>papel()!=='emissao'||c.status!=='problema';
 const cartoesDe=id=>CARTOES.filter(k=>k.conta===id&&k.ativo!==false);
@@ -815,7 +842,7 @@ function logH(tipo,c,extra={}){
 /* =====================================================================
    PORTÃO DE ENTRADA: nome + aprovação do Fornecimento
    ===================================================================== */
-const VERSAO='2.2', VERSAO_DATA='29/12/2026';
+const VERSAO='2.3', VERSAO_DATA='30/12/2026';
 const txtVersao=()=>`Fornecimento · Milhas Plus · versão ${VERSAO} · ${VERSAO_DATA}`;
 setTimeout(()=>{const r=document.getElementById('rodape'); if(r) r.textContent=`Versão ${VERSAO} · ${VERSAO_DATA}`;});
 function portao(html){ const g=$('#portao'); g.innerHTML=`<div class="gate"><div class="gate-card">${html}<div class="gate-ver">${txtVersao()}</div></div></div>`; g.classList.remove('hide'); }
@@ -948,12 +975,13 @@ function renderNav(){
   document.querySelectorAll('.nav .it[data-v]').forEach(b=>{
     b.classList.toggle('on',b.dataset.v===S.view);
     if(b.dataset.v==='equipe') b.classList.toggle('hide',!pode('equipe'));
+    if(b.dataset.v==='estoque') b.classList.toggle('hide',!pode('estoque'));
     if(b.dataset.v==='pend') b.classList.toggle('hide',!pode('pend'));
   });
   const np=pendencias().length; $('#bPend').textContent=np; $('#bPend').classList.toggle('hide',!np);
   const ne=MEMBROS.filter(m=>m.status==='pendente').length; $('#bEq').textContent=ne; $('#bEq').classList.toggle('hide',!ne||!pode('equipe'));
 }
-const TIT={contas:['Contas','Escolha a companhia na aba e use a conta. O saldo se atualiza na hora da baixa.'],nossos:['Pontos Nossos','Pontos que são da Milhas Plus dentro das contas. Atualize após o uso para não ter saldo fantasma.'],painel:['Painel','Visão geral dos saldos e do movimento recente'],cartoes:['Cartões','Cartões usados para pagar taxas das emissões'],hist:['Histórico','Tudo que foi usado, ajustado ou cadastrado, com quem e quando'],pend:['Pendências','O que a equipe de Fornecimento precisa resolver'],equipe:['Equipe','Pedidos de entrada, membros e importação da planilha']};
+const TIT={contas:['Contas','Escolha a companhia na aba e use a conta. O saldo se atualiza na hora da baixa.'],nossos:['Pontos Nossos','Pontos que são da Milhas Plus dentro das contas. Atualize após o uso para não ter saldo fantasma.'],estoque:['Estoque','Pontos disponíveis nas contas nossas e quanto eles valem em reais'],painel:['Painel','Visão geral dos saldos e do movimento recente'],cartoes:['Cartões','Cartões usados para pagar taxas das emissões'],hist:['Histórico','Tudo que foi usado, ajustado ou cadastrado, com quem e quando'],pend:['Pendências','O que a equipe de Fornecimento precisa resolver'],equipe:['Equipe','Pedidos de entrada, membros e importação da planilha']};
 const noGrupo=(c,g)=>GRUPOS[g].secs.includes(c.sec)&&(g==='fora'?c.status!=='ok':c.status==='ok');
 const contasGrupo=(cia,g)=>CONTAS.filter(c=>c.cia===cia&&noGrupo(c,g));
 const temGrupo=(cia,g)=>CONTAS.some(c=>c.cia===cia&&noGrupo(c,g)&&visivel(c));
@@ -1232,6 +1260,34 @@ function viewNossos(){
 }
 
 /* ================== painel ================== */
+/* estoque: só contas nossas (prioridade, nossa, cupom) em uso. Valor = saldo / 1000 x milheiro.
+   Conta sem milheiro entra nos pontos, mas não no valor, e a tela avisa. */
+function somaEstoque(l){
+  const com=l.filter(c=>c.custo>0), pts=a=>a.reduce((s,c)=>s+(c.saldo||0),0), pc=pts(com), valor=com.reduce((s,c)=>s+(c.saldo||0)/1000*c.custo,0);
+  return {n:l.length,pts:pts(l),valor,medio:pc?valor/pc*1000:null,semN:l.length-com.length,semPts:pts(l)-pc};
+}
+const valorConta=c=>c.custo>0?(c.saldo||0)/1000*c.custo:null;
+function abrirEstoque(id){ S.estAberta=S.estAberta===id?null:id; renderView(); }
+function viewEstoque(){
+  if(!CONTAS.length) return vazioBase();
+  const nossas=CONTAS.filter(c=>GRUPOS.nossas.secs.includes(c.sec)), est=nossas.filter(c=>c.status==='ok'), t=somaEstoque(est);
+  const prob=somaEstoque(nossas.filter(c=>c.status==='problema')), pn=somaEstoque(CONTAS.filter(c=>c.sec==='pn'&&c.status==='ok'));
+  const pl=n=>fmt(n)+' conta'+(n===1?'':'s'), pct=v=>t.valor?(v/t.valor*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+  const velhas=est.filter(c=>{const d=toD(c.atualizado);return d&&dias(d)>5}).length;
+  const cias=CIAS.map(c=>({c,l:est.filter(x=>x.cia===c.id)})).filter(x=>x.l.length).map(x=>({...x,s:somaEstoque(x.l)})).sort((a,b)=>b.s.valor-a.s.valor||b.s.pts-a.s.pts);
+  const linhas=cias.map(({c,l,s})=>{ const ab=S.estAberta===c.id;
+    return `<tr class="est-c ${ab?'on':''}" onclick="abrirEstoque('${c.id}')"><td><button class="est-b" aria-expanded="${ab}"><i style="background:${c.cor}"></i>${c.nome}<span class="seta">${I.down}</span></button></td><td class="num">${fmt(s.n)}</td><td class="num"><b>${fmt(s.pts)}</b></td><td class="num">${brl(s.medio)}</td><td class="num"><b>${s.n===s.semN?'—':brl(s.valor)}</b>${s.semN?`<small>${s.semN} sem milheiro</small>`:''}</td><td class="num">${pct(s.valor)}</td></tr>`
+    +(ab?l.slice().sort((a,b)=>(b.saldo||0)-(a.saldo||0)).map(x=>`<tr class="est-l"><td><button class="est-n" onclick="abrirDetalhe('${x.id}')">${esc(nomeCurto(x))}</button> <span class="tag ${SEC[x.sec].t}">${SEC[x.sec].n}</span></td><td></td><td class="num">${fmt(x.saldo||0)}</td><td class="num">${x.custo>0?brl(x.custo):'<span class="est-s">sem milheiro</span>'}</td><td class="num">${brl(valorConta(x))}</td><td></td></tr>`).join(''):''); }).join('');
+  return `
+  <div class="est-top">
+    <div><span>Pontos em estoque</span><b class="num">${fmt(t.pts)}</b><small>${pl(t.n)} em ${cias.length} companhia${cias.length===1?'':'s'}</small></div>
+    <div><span>Valor total</span><b class="num">${brl(t.valor)}</b><small>milheiro médio ${brl(t.medio)}</small></div>
+  </div>
+  ${t.semN?`<div class="est-av">${I.warn}<span><b>${pl(t.semN)} sem milheiro cadastrado</b> (${fmt(t.semPts)} pontos). ${t.semN===1?'Ela conta':'Elas contam'} nos pontos, mas não no valor em reais.</span></div>`:''}
+  ${velhas?`<div class="est-av">${I.relogio}<span><b>${pl(velhas)} sem atualizar há mais de 5 dias.</b> O saldo real pode ser diferente.</span></div>`:''}
+  ${cias.length?`<div class="lista tab-wrap"><table class="tab est"><thead><tr><th>Companhia</th><th>Contas</th><th>Pontos</th><th>Milheiro médio</th><th>Valor em reais</th><th>Parte do valor</th></tr></thead><tbody>${linhas}</tbody><tfoot><tr><td>Total</td><td class="num">${fmt(t.n)}</td><td class="num">${fmt(t.pts)}</td><td class="num">${brl(t.medio)}</td><td class="num">${brl(t.valor)}</td><td></td></tr></tfoot></table></div>`:'<div class="vazio">Nenhuma conta nossa com saldo.</div>'}
+  ${prob.n||pn.n?`<div class="est-fora"><b>Fora deste total</b>${prob.n?`<span>Contas nossas com problema: ${fmt(prob.pts)} pontos em ${pl(prob.n)}</span>`:''}${pn.n?`<span>Pontos Nossos: ${fmt(pn.pts)} pontos em ${pl(pn.n)}, ${brl(pn.valor)}</span>`:''}</div>`:''}`;
+}
 function viewPainel(){
   const base=CONTAS.filter(c=>c.sec!=='pn'), disp=base.filter(c=>c.status==='ok');
   const tot=disp.reduce((s,c)=>s+(c.saldo||0),0);
@@ -1805,13 +1861,13 @@ function removerCartao(kid,reabrir){
 /* ================== render ================== */
 function renderView(){
   if(!S.pronto) return;
-  const v={contas:viewContas,nossos:viewNossos,painel:viewPainel,cartoes:viewCartoes,hist:viewHist,pend:viewPend,equipe:viewEquipe}[S.view];
+  const v={contas:viewContas,nossos:viewNossos,estoque:viewEstoque,painel:viewPainel,cartoes:viewCartoes,hist:viewHist,pend:viewPend,equipe:viewEquipe}[S.view];
   FBAR='';
   $('#view').innerHTML=v();
   $('#filtrosTopo').innerHTML=FBAR; $('#filtrosTopo').classList.toggle('hide',!FBAR);
   if(S.view==='equipe'&&BASE&&$('#baseInfo')) mostrarBase();
 }
-function render(){ if(!S.pronto) return; if((S.view==='equipe'&&!pode('equipe'))||(S.view==='pend'&&!pode('pend')))S.view='contas'; renderNav(); renderTop(); renderView(); }
+function render(){ if(!S.pronto) return; if((S.view==='equipe'&&!pode('equipe'))||(S.view==='pend'&&!pode('pend'))||(S.view==='estoque'&&!pode('estoque')))S.view='contas'; renderNav(); renderTop(); renderView(); }
 function limparBusca(){S.busca='';$('#busca').value='';S.limite=POR_PAGINA;render()}
 
 document.querySelectorAll('.nav .it[data-v]').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;S.busca='';$('#busca').value='';S.notaAberta=null;S.limite=POR_PAGINA;render();$('#view').scrollTop=0});
@@ -1835,7 +1891,7 @@ $('#btnTema').onclick=()=>aplicarTema(document.documentElement.dataset.tema==='e
 try{ const t=localStorage.getItem('mpf_tema'); if(t) aplicarTema(t) }catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#modais .ov.lado'))fechar()});
 
-Object.assign(window,{alternarRecentes,telaLogin,telaCadastro,esqueciSenha,sair,editarCusto,salvarCusto,mudaFiltro,limparFiltro,limparFiltros,editarCpf,passoCpf,salvarCpf,verComo,alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
+Object.assign(window,{abrirEstoque,alternarRecentes,telaLogin,telaCadastro,esqueciSenha,sair,editarCusto,salvarCusto,mudaFiltro,limparFiltro,limparFiltros,editarCpf,passoCpf,salvarCpf,verComo,alternarFacial,S,$,copiar,abrirTelegram,irCia,irCiaPN,renderView,render,abrirNota,fecharNota,salvarNota,excluirNota,abrirUso,calcUso,confirmarUso,marcarProb,resolver,abrirDetalhe,ajusteSaldo,salvarAjuste,excluirConta,abrirConta,salvarConta,abrirImport,lerArquivo,previaImport,confirmarImport,abrirCartao,salvarCartao,removerCartao,fechar,aprovar,recusar,mudarPapel,removerMembro,lerBase,importarBase,pedirDeNovo,limparBusca,exportarHist,lerNum});
 iniciar();
 
 </script>
